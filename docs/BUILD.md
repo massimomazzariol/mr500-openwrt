@@ -26,7 +26,20 @@ Package-signing private keys are not part of this repository and must be generat
 
 The kernel seed sets builder and buildhost to keep host identifiers out of the version string. The 25.12.7 feed index reports recursive Kconfig dependencies for unselected dnsdist variants, luci-app-weechat, knot-resolver, snort3 and openappid. The build checks every requested seed assignment after defconfig. Investigate these feed diagnostics before enabling any affected package.
 
-After validating UPSTREAM, prepare a separate output with `--with htop-sensors --with relayd-fixes --with diagnostics`. The optional htop patch targets the exact packages feed archive. Leave HTOP_LMSENSORS enabled to allow runtime use of libsensors. With sensors disabled at configure time the Linux backend reads hwmon directly. Only relayd and its LuCI protocol are selected for inclusion by these overlays. Watchcat and iperf3 are built as modules. Do not enable a watchdog without a tested connectivity policy.
+The upstream base is the [stable release](https://github.com/openwrt/openwrt/tree/v25.12.7). RC1 is our port revision. Start with the unextended UPSTREAM build above. Archive its three images before generating ENHANCED in the same Linux tree. Both profiles use identical file names.
+
+```sh
+tree=/absolute/new-build/openwrt
+python3 scripts/archive_profile.py "$tree" /absolute/releases/UPSTREAM
+python3 scripts/test_lte.py
+python3 scripts/enhance.py "$tree"
+python3 scripts/build.py --tree "$tree" --jobs 10
+python3 scripts/archive_profile.py "$tree" /absolute/releases/ENHANCED
+```
+
+The archive paths must be new. The conversion saves .config.upstream and changes the NCM recipe, package patches, root overlay and source receipt. Run it once on a dedicated UPSTREAM tree. A saved .config alone cannot revert the recipe changes. For an incremental ENHANCED rebuild after editing the overlay, update the tree overlay using copy_lte_files from prepare_source.py before building. Do not apply a clean target between profiles.
+
+Installed htop uses libsensors when initialization succeeds and direct hwmon otherwise. The 15 standalone APKs correspond to the 14 manifest additions plus the modified comgt-ncm. Collect them from bin/packages/mipsel_24kc and bin/targets/ramips/mt7621/packages. Use the same build key to sign the index with apk mkndx. Keep the key private. The LTE overlay is part of the firmware and is not installed by adding APKs alone.
 
 Keep the working tree, dl, staging_dir and build_dir together on native Linux storage. Reuse unchanged builds incrementally. Share only hash-verified downloads between revisions. Save the resolved configuration, package manifest, version, feeds, source patches, corresponding source, license notices, public keys and SHA256SUMS before changing profile. Keep one current work tree per active ABI. Retire temporary duplicates only after matching the archived digest. Never prune signing keys, calibration backups or hardware-tested artifacts.
 

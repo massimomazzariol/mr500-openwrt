@@ -41,7 +41,10 @@ Evidence comes from the operator's physical trial with the [verified pair](../re
 | Physical sysupgrade | NOT TESTED | Test image acceptance, retention and cold boot separately |
 | relayd | PARTIAL | Patched APK built on 708a76fa. Blobs match historical main.c e0d2b1a9 and dhcp.c c98e522f. Repeat DHCP chaddr and directed ARP expiry tests separately from odhcpd |
 | htop | PARTIAL | Host builds with and without libsensors. MIPS/musl APK installed offline and printed 3.5.3 under QEMU. Real display, fault transitions and RSS pending |
-| ENHANCED feed | PASS | Signed index verified. Nine packages installed on a disposable root without scripts or network. No boot or service test |
+| ENHANCED firmware | PASS | [Three validated images](../releases/25.12.7-rc1/enhanced/validation.json), 185 packages, matching DTB, both root filesystems and embedded initramfs checked |
+| ENHANCED feed | PASS | 15 APK checksums and signed index verified. Nine-package predecessor also installed offline |
+| Radio control | PARTIAL | Synthetic CA, RSRP, band and contention tests passed. No live modem, LED, Watchcat or LuCI exercise |
+| Physical memory and CPU | NOT TESTED | Measure peak RSS and available RAM during concurrent LTE, AP and management use |
 | Physical matrix above | NOT TESTED | Repeat every row on the new firmware |
 | Collaboration | PARTIAL | Issue 5 open without replies. relayd PRs 1 and 2 open without submitted reviews |
 | Upstream | PARTIAL | Separate board and driver changes. Mainline rebase and hardware evidence pending |

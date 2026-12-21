@@ -1,0 +1,16 @@
+{
+  "base_revision": "9b2171e9c4934faed2e074f9075c26686b55b505",
+  "feeds": {
+    "packages": "68f46d5b72031fee03fb43cce1ec09899c4e7dc2",
+    "luci": "4574ce50db23612dffab7edd4ea2c3ac4bdc72c6",
+    "routing": "bfe1c696846e6c5bf69df97d155f639879cf9729",
+    "telephony": "c58ec5a6703966dcccb53d0919698c8aba3a9ef5",
+    "video": "094bf58da6682f895255a35a84349a79dab4bf95"
+  },
+  "profiles": [
+    "htop-sensors",
+    "relayd-fixes",
+    "diagnostics",
+    "lte"
+  ]
+}

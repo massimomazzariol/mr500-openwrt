@@ -1,0 +1,35 @@
+# ENHANCED operation and limits
+
+Use the [matching image set](../releases/25.12.7-rc1/README.md). All functions below are experimental. A clean configuration is assumed. Back up settings first. Retaining configuration can preserve an old Watchcat rule or an obsolete LED assignment. Check those before enabling LTE. The standalone feed contains packages, while the firmware also installs the integration files.
+
+## LTE status
+
+netifd and comgt-ncm remain responsible for the data connection. The native Fibocom profile sets PDP context and mode. No ModemManager, 3ginfo-lite poller, modem initialization daemon or independent AT recovery loop runs. NCM setup and teardown acquire an exclusive flock. A busy sampler skips its turn. The reader also checks the configured control device, protocol, USB identity 2cb7:0a05 and presence of the coordinated NCM script. A different USB mode or updated stock NCM script can disable sampling.
+
+On interface events and once per minute via cron, sms-tool reads GTCCINFO and GTCAINFO. LuCI Status > Overview and the LEDs consume the same sample. `mr500-lte status` prints timestamp, radio state, primary band, secondary band, RSRP in dBm, RSRQ in dB and SINR in dB. A dash means unavailable. Check the timestamp before relying on the sample. The cache is in volatile storage. It excludes cell, subscriber and modem identifiers.
+
+Three signal LEDs indicate RSRP below -110 dBm, from -110 to below -95, or at least -95 with one, two or three bars respectively. Missing measurements clear the bars. The 4G lamp is steady for a primary carrier without an active secondary report. A state-2 secondary carrier produces a short dark pulse every second for 4G+. Unknown and offline states clear the lamp. Explicit LED assignments in UCI take precedence. These thresholds and flash patterns are local choices.
+
+## Band control
+
+Use a wired management connection. Band changes can disconnect the modem and may persist across boots. Record the original modem settings before a change. Do not issue AT requests from another tool while netifd controls the port.
+
+```sh
+mr500-lte bands
+mr500-lte bands 3 20
+mr500-lte bands auto
+```
+
+The first command reads the current selection. The second requests B3 and B20 and the last requests automatic selection. The command accepts only 1, 3, 5, 7, 8, 20, 28, 38, 40 and 41. This list reflects the reference integration. It cannot establish local operator or modem support. GTACT preserves the first three mode fields. The modem may normalize the readback. A mismatch is reported as unconfirmed and does not roll back a write. No band selection is forced at boot. Band selection does not guarantee carrier aggregation.
+
+## Recovery and diagnostics
+
+Watchcat uses restart_iface on @wwan0. The sample configuration sends IPv4 ICMP probes to 1.1.1.1 and 9.9.9.9 every minute with a 15-minute failure window and timer reset. No router reboot is configured. Change or disable probes in LuCI Services > Watchcat if the operator blocks ICMP, IPv6 alone is available or probing external hosts is unsuitable. Check the resolved device after startup. Watchcat can fall back to default routing if the logical interface has no device when initialized. Verify recovery with the Ethernet WAN disconnected.
+
+Use htop for OS-reported meters and iperf3 for controlled throughput tests. No throughput server is enabled by this profile. The relayd patches target directed host-expiry ARP and unicast DHCP replies to chaddr. Configure a relay bridge explicitly when needed. Neither patch changes odhcpd.
+
+## Attribution and licensing
+
+The [thezedt FG621 observations](https://github.com/thezedt/mr500v1-openwrt/tree/6040243/lte-advanced/usr_share) informed the field positions, measurement conversions, secondary-carrier state and band numbering. The sampler, locking, status display and LED policy are local implementations. The [kristofer84 build kit](https://github.com/kristofer84/archer-mr600-openwrt/tree/abe63ff/build-kit) informed the repeatable build and unattended connection review. No third-party firmware, helper packages, calibration templates or MR600 port assignments were imported.
+
+Feed recipes declare Apache-2.0 for sms-tool and the two additional LuCI applications/protocols, GPL-2.0 for relayd and Watchcat, GPL-2.0-or-later for htop and comgt, BSD-3-Clause for iperf3, MIT for ncurses and GCC runtime exceptions for libatomic. Keep lm-sensors' GPL/LGPL notices and both the sysfsutils command GPL and library LGPL notices. The NCM patch follows comgt licensing. Local integration code follows the project license. A complete corresponding-source and binary notice bundle remains required before public release.

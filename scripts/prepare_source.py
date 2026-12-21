@@ -26,6 +26,15 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def copy_lte_files(tree):
+    # Windows bind mounts may advertise every source file as world-writable.
+    overlay = tree / 'files'
+    shutil.copytree(OPTIONAL / 'lte/files', overlay, dirs_exist_ok=True)
+    overlay.chmod(0o755)
+    for path in overlay.rglob('*'):
+        path.chmod(0o755 if path.is_dir() or path.name == 'mr500-lte' else 0o644)
+
+
 def install_package_patches(tree, profile):
     """Copy hash-checked package patches; refuse if the package source moved."""
     manifest = json.loads((profile / 'package-patches.json').read_text())
@@ -48,7 +57,7 @@ def install_package_patches(tree, profile):
 
 
 def main():
-    names = sorted(p.name for p in OPTIONAL.iterdir() if p.is_dir())
+    names = sorted(p.name for p in OPTIONAL.iterdir() if p.is_dir() and p.name != 'lte')
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument('output', type=pathlib.Path, help='new directory; the tree is created in OUTPUT/openwrt')
     a.add_argument('--with', dest='profiles', action='append', default=[], choices=names,

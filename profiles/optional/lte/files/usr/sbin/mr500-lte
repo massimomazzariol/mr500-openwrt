@@ -1,0 +1,87 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -f
+cache=/var/run/mr500-lte
+[ "$(cat /tmp/sysinfo/board_name)" = tplink,mr500-v1-eu ] || exit 1
+case "$1" in
+	status) cat "$cache"; exit $? ;;
+	sample|bands) ;;
+	*) echo "Usage: mr500-lte status | sample | bands [auto | BAND ...]" >&2; exit 2 ;;
+esac
+
+exec 9>/var/run/mr500-at.lock
+flock -n 9 || exit 1
+device=$(uci -q get network.wwan0.device)
+ready() {
+	[ "$(uci -q get network.wwan0.proto)" = ncm ] &&
+	[ -c "$device" ] && [ -x /usr/bin/sms_tool ] &&
+	grep -q 'mr500-at.lock' /lib/netifd/proto/ncm.sh || return 1
+	case "$device" in /dev/ttyUSB[0-9]) ;; *) return 1 ;; esac
+	usb="/sys/class/tty/${device##*/}/device/../.."
+	[ "$(cat "$usb/idVendor")" = 2cb7 ] && [ "$(cat "$usb/idProduct")" = 0a05 ]
+}
+at() { sms_tool -d "$device" at "$1"; }
+readbands() {
+	at 'AT+GTACT?' | tr -d ' \r' | sed -n 's/^+GTACT://p'
+}
+if [ "$1" = bands ]; then
+	ready || exit 1
+	shift
+	current=$(readbands)
+	[ "$(printf '%s\n' "$current" | wc -l)" = 1 ] || exit 1
+	printf '%s\n' "$current" | grep -Eq '^[0-9]+,[0-9]+,[0-9]+(,[0-9]+)+$' || exit 1
+	if [ "$#" = 0 ]; then
+		echo "$current" | awk -F, '{for(i=4;i<=NF;i++) if($i>100 && $i<200) print $i-100; else if($i==0) print "auto"}'
+		exit 0
+	fi
+	list=
+	for b in "$@"; do
+		case "$b" in
+			auto) [ "$#" = 1 ] || exit 2; list=0 ;;
+			1|3|5|7|8|20|28|38|40|41) list="${list:+$list,}$((100+b))" ;;
+			*) echo "Unsupported band" >&2; exit 2 ;;
+		esac
+	done
+	mode=$(echo "$current" | cut -d, -f1-3)
+	at "AT+GTACT=$mode,$list" || exit 1
+	updated=$(readbands)
+	echo "GTACT readback: $updated"
+	[ "$updated" = "$mode,$list" ] || { echo "Band change unconfirmed" >&2; exit 1; }
+	exit 0
+fi
+
+set -- offline - - - - -
+if [ "$(ubus call network.interface.wwan0 status | jsonfilter -e '@.up')" = true ]; then
+	set -- unknown - - - - -
+	if ready && raw=$(at 'AT+GTCCINFO?;+GTCAINFO?') &&
+	   fields=$(printf '%s\n' "$raw" | awk -f /usr/share/mr500/lte.awk); then
+		set -- $fields
+	fi
+fi
+echo "$(date +%s) $*" > "$cache.new" && mv "$cache.new" "$cache" || exit 1
+overrides=$(uci -q show system)
+led() {
+	path=/sys/class/leds/white:$1
+	[ -d "$path" ] || return 0
+	echo "$overrides" | grep -Fq ".sysfs='white:$1'" && return 0
+	if [ "$2" = blink ]; then
+		echo timer > "$path/trigger"
+		echo 850 > "$path/delay_on"
+		echo 150 > "$path/delay_off"
+	else
+		echo none > "$path/trigger"
+		echo "$2" > "$path/brightness"
+	fi
+}
+case "$1" in
+	4G+) led 4g blink ;;
+	4G) led 4g 1 ;;
+	*) led 4g 0 ;;
+esac
+bars=0
+if [ "$4" != - ]; then
+	bars=1
+	[ "$4" -ge -110 ] && bars=2
+	[ "$4" -ge -95 ] && bars=3
+fi
+for i in 1 2 3; do led "signal$i" "$((bars >= i))"; done

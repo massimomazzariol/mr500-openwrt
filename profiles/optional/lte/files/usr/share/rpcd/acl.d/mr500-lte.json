@@ -1,0 +1,9 @@
+{
+	"mr500-lte": {
+		"description": "Read the cached MR500 radio sample",
+		"read": {
+			"file": { "/var/run/mr500-lte": ["read"] },
+			"ubus": { "file": ["read"] }
+		}
+	}
+}

@@ -1,0 +1,8 @@
+config watchcat 'lte'
+	option mode 'restart_iface'
+	option interface '@wwan0'
+	option period '15m'
+	option pingperiod '60'
+	option addressfamily 'ipv4'
+	option pinghosts '1.1.1.1 9.9.9.9'
+	option reset_failure_timer '1'

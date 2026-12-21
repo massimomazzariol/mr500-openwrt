@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Exercise FG621 parsing, AT serialization and band validation without a modem."""
+from pathlib import Path
+import fcntl
+import subprocess
+import tempfile
+
+files = Path(__file__).resolve().parents[1] / 'profiles/optional/lte/files'
+awk = files / 'usr/share/mr500/lte.awk'
+script = (files / 'usr/sbin/mr500-lte').read_text()
+subprocess.run(['sh', '-n', str(files / 'usr/sbin/mr500-lte')], check=True)
+cell = '1,4,001,01,0,0,1800,12,3,0,20,0,41,20\r\n'
+for raw, expected in [
+    (cell, 'unknown 3 - -100 -10 10'),
+    (cell + 'PCC:1,12,1800\nSCC1:0,1,120,54\n', '4G 3 - -100 -10 10'),
+    (cell + 'PCC:1,12,1800\nSCC1:2,1,120,54\n', '4G+ 3 20 -100 -10 10'),
+    (cell.replace('41,20', '255,255'), 'unknown 3 - - - 10'),
+    ('ERROR\n', '')]:
+    result = subprocess.run(['awk', '-f', awk], input=raw, text=True, capture_output=True)
+    assert result.stdout.strip() == expected and result.returncode == int(not expected), result
+
+with tempfile.TemporaryDirectory() as d:
+    root = Path(d)
+    source = script.replace('/var/run/', d + '/').replace('$(cat /tmp/sysinfo/board_name)', 'tplink,mr500-v1-eu')
+    source = source.replace('device=$(uci -q get network.wwan0.device)', 'device=stub')
+    source = source[:source.index('ready()')] + '''
+ready() { return 0; }
+at() {
+    case "$1" in
+        AT+GTACT\\?) echo "+GTACT: $(cat bands)" ;;
+        AT+GTACT=*) echo "$1" >> calls; echo "$1" | cut -d= -f2 > bands ;;
+        *) exit 99 ;;
+    esac
+}
+''' + source[source.index('readbands()'):]
+    (root/'test').write_text(source)
+    (root/'bands').write_text('10,3,2,0')
+    def bands(*args):
+        return subprocess.run(['sh', 'test', 'bands', *args], cwd=d, capture_output=True, text=True)
+    with (root/'mr500-at.lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        assert bands('3').returncode == 1
+    assert bands('3', 'invalid').returncode == 2 and not (root/'calls').exists()
+    assert bands('3', '20').returncode == 0
+    assert bands().stdout == '3\n20\n'
+    assert bands('auto').returncode == 0 and bands().stdout == 'auto\n'
+    assert (root/'calls').read_text().splitlines() == ['AT+GTACT=10,3,2,103,120', 'AT+GTACT=10,3,2,0']
+print('PASS: LTE parser, lock contention, band selection and reset')

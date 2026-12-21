@@ -1,0 +1,16 @@
+--- a/package/network/utils/comgt/files/ncm.sh
++++ b/package/network/utils/comgt/files/ncm.sh
+@@ -29,4 +29,6 @@
+ proto_ncm_setup() {
+ 	local interface="$1"
++	exec 9>/var/run/mr500-at.lock
++	flock -x 9 || return 1
+ 
+ 	local connect context_type devname devpath finalize ifpath initialize manufacturer setmode
+@@ -233,4 +235,6 @@
+ proto_ncm_teardown() {
+ 	local interface="$1"
++	exec 9>/var/run/mr500-at.lock
++	flock -x 9 || return 1
+ 
+ 	local manufacturer disconnect
