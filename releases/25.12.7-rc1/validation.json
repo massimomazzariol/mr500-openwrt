@@ -1,0 +1,176 @@
+{
+  "openwrt-ramips-mt7621-tplink_mr500-v1-eu-initramfs-kernel.bin": {
+    "file": "openwrt-ramips-mt7621-tplink_mr500-v1-eu-initramfs-kernel.bin",
+    "bytes": 8174785,
+    "sha256": "b0dd6c8a95f2cdb54d74446f9e1ca22efde026d7fb58c77302bdcf4d9fd86415",
+    "status": "UNTESTED ON PHYSICAL HARDWARE",
+    "dtb_sha256": "8774beee4e8cdf47326faae992c0b7f21c9908567e0a3fd71a03ca677c32bf1e",
+    "partitions": {
+      "uboot": [
+        0,
+        131072
+      ],
+      "firmware": [
+        131072,
+        16252928
+      ],
+      "dualconfig": [
+        16384000,
+        65536
+      ],
+      "ispconfig": [
+        16449536,
+        65536
+      ],
+      "romfile": [
+        16515072,
+        65536
+      ],
+      "config": [
+        16580608,
+        65536
+      ],
+      "filler": [
+        16646144,
+        65536
+      ],
+      "radio": [
+        16711680,
+        65536
+      ]
+    },
+    "metadata": null,
+    "container_bytes_remaining": 8078143,
+    "uimage_load": 2147487744,
+    "uimage_entry": 2147487744,
+    "kernel_container_bytes": 8174273,
+    "installed_board_policy_checked": false
+  },
+  "openwrt-ramips-mt7621-tplink_mr500-v1-eu-squashfs-factory.bin": {
+    "file": "openwrt-ramips-mt7621-tplink_mr500-v1-eu-squashfs-factory.bin",
+    "bytes": 16252928,
+    "sha256": "4e3bacc59d68a95a56e9501a619855c02be3ac819595c898243b0a044dcf4aa8",
+    "status": "UNTESTED ON PHYSICAL HARDWARE",
+    "dtb_sha256": "8774beee4e8cdf47326faae992c0b7f21c9908567e0a3fd71a03ca677c32bf1e",
+    "partitions": {
+      "uboot": [
+        0,
+        131072
+      ],
+      "firmware": [
+        131072,
+        16252928
+      ],
+      "dualconfig": [
+        16384000,
+        65536
+      ],
+      "ispconfig": [
+        16449536,
+        65536
+      ],
+      "romfile": [
+        16515072,
+        65536
+      ],
+      "config": [
+        16580608,
+        65536
+      ],
+      "filler": [
+        16646144,
+        65536
+      ],
+      "radio": [
+        16711680,
+        65536
+      ]
+    },
+    "metadata": null,
+    "container_bytes_remaining": 0,
+    "uimage_load": 2147487744,
+    "uimage_entry": 2147487744,
+    "kernel_container_bytes": 3447514,
+    "installed_board_policy_checked": true,
+    "rootfs_physical": 3604480,
+    "squashfs_bytes_used": 4908414,
+    "overlay_start_estimate": 8519680,
+    "overlay_capacity_estimate": 7864320,
+    "eof_offsets": [
+      8384512,
+      8388608
+    ]
+  },
+  "openwrt-ramips-mt7621-tplink_mr500-v1-eu-squashfs-sysupgrade.bin": {
+    "file": "openwrt-ramips-mt7621-tplink_mr500-v1-eu-squashfs-sysupgrade.bin",
+    "bytes": 8389209,
+    "sha256": "eaa935824f40f4b0aa0967cadb070d90c74ef5558cb746a52da96a433c8d2194",
+    "status": "UNTESTED ON PHYSICAL HARDWARE",
+    "dtb_sha256": "8774beee4e8cdf47326faae992c0b7f21c9908567e0a3fd71a03ca677c32bf1e",
+    "partitions": {
+      "uboot": [
+        0,
+        131072
+      ],
+      "firmware": [
+        131072,
+        16252928
+      ],
+      "dualconfig": [
+        16384000,
+        65536
+      ],
+      "ispconfig": [
+        16449536,
+        65536
+      ],
+      "romfile": [
+        16515072,
+        65536
+      ],
+      "config": [
+        16580608,
+        65536
+      ],
+      "filler": [
+        16646144,
+        65536
+      ],
+      "radio": [
+        16711680,
+        65536
+      ]
+    },
+    "metadata": {
+      "metadata_version": "1.1",
+      "compat_version": "2.0",
+      "compat_message": "Protected configuration layout requires matching MR500 2.x images",
+      "new_supported_devices": [
+        "tplink,mr500-v1-eu"
+      ],
+      "supported_devices": [
+        "tplink,mr500-v1-eu - Image version mismatch: image 2.0, device 1.0. Please wipe config during upgrade (force required) or reinstall. Reason: Protected configuration layout requires matching MR500 2.x images"
+      ],
+      "version": {
+        "dist": "OpenWrt",
+        "version": "25.12.7",
+        "revision": "r33553-be3d18fc70",
+        "target": "ramips/mt7621",
+        "board": "tplink_mr500-v1-eu"
+      }
+    },
+    "container_bytes_remaining": 7863719,
+    "uimage_load": 2147487744,
+    "uimage_entry": 2147487744,
+    "kernel_container_bytes": 3447514,
+    "installed_board_policy_checked": true,
+    "rootfs_physical": 3604480,
+    "squashfs_bytes_used": 4908414,
+    "overlay_start_estimate": 8519680,
+    "overlay_capacity_estimate": 7864320,
+    "eof_offsets": [
+      8384512,
+      8388608
+    ]
+  }
+}

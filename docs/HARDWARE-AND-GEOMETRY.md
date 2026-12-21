@@ -53,6 +53,8 @@ The 25.12.7 configuration selects nft-offload and crypto-hw-eip93. Module select
 
 ## Native sensors
 
+The RC kernel selects CONFIG_HWMON=m and leaves CONFIG_THERMAL unset. The MT7530 MDIO driver is built in. Its reviewed 6.12.122 sources contain no hwmon registration.
+
 MT7663 exposes mt7615 hwmon. The original reading was unusable. The backport changes only MCU response parsing. The reviewed mt7603 sources contain no hwmon registration and the MT7621 board files define no thermal zone. No usable MT7530 or FG621-EA thermal interface has been established here. Physical sensor presence on those parts remains unknown. Do not infer absence from sysfs or treat a file as a working sensor. Check fault status, repeat samples and compare changes with load. Zero degrees can be legitimate on other hardware.
 
 ## Modem ownership

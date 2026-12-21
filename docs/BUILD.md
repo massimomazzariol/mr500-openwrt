@@ -24,6 +24,8 @@ Package-signing private keys are not part of this repository and must be generat
 
 ## ENHANCED
 
+The kernel seed sets builder and buildhost to keep host identifiers out of the version string. The 25.12.7 feed index reports recursive Kconfig dependencies for unselected dnsdist variants, luci-app-weechat, knot-resolver, snort3 and openappid. The build checks every requested seed assignment after defconfig. Investigate these feed diagnostics before enabling any affected package.
+
 After validating UPSTREAM, prepare a separate output with `--with htop-sensors --with relayd-fixes --with diagnostics`. The optional htop patch targets the exact packages feed archive. Leave HTOP_LMSENSORS enabled to allow runtime use of libsensors. With sensors disabled at configure time the Linux backend reads hwmon directly. Only relayd and its LuCI protocol are selected for inclusion by these overlays. Watchcat and iperf3 are built as modules. Do not enable a watchdog without a tested connectivity policy.
 
 Keep the working tree, dl, staging_dir and build_dir together on native Linux storage. Reuse unchanged builds incrementally. Share only hash-verified downloads between revisions. Save the resolved configuration, package manifest, version, feeds, source patches, corresponding source, license notices, public keys and SHA256SUMS before changing profile. Keep one current work tree per active ABI. Retire temporary duplicates only after matching the archived digest. Never prune signing keys, calibration backups or hardware-tested artifacts.

@@ -14,7 +14,7 @@ Local work includes the protected layout, image and DTB validation, frozen artif
 
 ## December 2026 review
 
-The native device patches and seed match the 25.12.6 producer receipt at project revision `7c17d187325be5306b68cdd5b9e2766a7246fc78`. The producer additionally set kernel build user and domain to builder and buildhost. The [baseline checksums](../releases/25.12.6/SHA256SUMS) identify the private release artifacts. This comparison does not establish a byte-identical cold rebuild.
+The native device patches and seed at project revision `7c17d187325be5306b68cdd5b9e2766a7246fc78` match the 25.12.6 producer receipt. The producer additionally set kernel build user and domain to builder and buildhost. RC1 records those values directly in the seed. The [baseline checksums](../releases/25.12.6/SHA256SUMS) identify the private release artifacts. This comparison does not establish a byte-identical cold rebuild.
 
 [thezedt at 6040243](https://github.com/thezedt/mr500v1-openwrt/tree/6040243) documents CA, patched 3ginfo-lite, ModemBand and intermittent status refresh failures. Concurrent AT access is a possible cause. [Collaboration issue 5](https://github.com/thezedt/mr500v1-openwrt/issues/5) had no replies on 2026-12-21. [kristofer84 at abe63ff](https://github.com/kristofer84/archer-mr600-openwrt/tree/abe63ff) provides an MR600 build kit, installation guide and unattended modem preparation with DHCP. Its GPLv2 repository is a design reference. Its writable calibration policy, templates and modem assumptions are unsuitable for this MR500 baseline. No scripts or binaries from either reference were imported.
 

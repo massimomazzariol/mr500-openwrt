@@ -6,6 +6,8 @@ The tested path was UART/U-Boot, TFTP initramfs, then LuCI sysupgrade. The devic
 
 ## Source and build
 
+[25.12.7 RC1 build evidence](releases/25.12.7-rc1/) includes image and optional package checksums. The candidate is for offline review. The previous [25.12.6 image hashes](releases/25.12.6/SHA256SUMS) identify the hardware trial pair and untested factory container.
+
 [Build UPSTREAM](docs/BUILD.md) from v25.12.7, r33553-be3d18fc70, Linux 6.12.122. The [lock](sources.lock.json) pins all five feeds. The dedicated board ID is `tplink,mr500-v1-eu`. The [protected layout](docs/HARDWARE-AND-GEOMETRY.md) limits firmware to 15,872 KiB and requires compatibility 2.0. Preserve this unit's factory data. Official images and the attended upgrade service do not target this custom profile.
 
 UPSTREAM uses the target defaults, mt76, LuCI HTTPS and NCM. ENHANCED composes optional profiles. Build matching kernel packages locally and keep signing keys private.

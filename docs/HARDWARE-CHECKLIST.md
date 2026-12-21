@@ -37,10 +37,12 @@ Evidence comes from the operator's physical trial with the [verified pair](../re
 |---|---|---|
 | Source and layout | PASS | Official tag, five feed HEADs, device patches and formatter dry run matched |
 | MT7663 | PARTIAL | Verified mt76 archive and patch series. Compare idle and loaded values on hardware |
-| Build and sysupgrade | PARTIAL | Seed resolved including LuCI HTTPS and NCM. Require three validated outputs before release |
-| relayd | PARTIAL | Both patches applied to 708a76fa. Resulting Git blobs match historical main.c e0d2b1a9 and dhcp.c c98e522f. Packet tests pending |
-| htop | PARTIAL | Linux host 3.5.3 built with and without libsensors. Target APK and real display pending |
+| UPSTREAM build | PASS | [RC1 metadata](../releases/25.12.7-rc1/) records three image checks, DTB, compatibility 2.0 and rejected invalid fixtures |
+| Physical sysupgrade | NOT TESTED | Test image acceptance, retention and cold boot separately |
+| relayd | PARTIAL | Patched APK built on 708a76fa. Blobs match historical main.c e0d2b1a9 and dhcp.c c98e522f. Repeat DHCP chaddr and directed ARP expiry tests separately from odhcpd |
+| htop | PARTIAL | Host builds with and without libsensors. MIPS/musl APK installed offline and printed 3.5.3 under QEMU. Real display, fault transitions and RSS pending |
+| ENHANCED feed | PASS | Signed index verified. Nine packages installed on a disposable root without scripts or network. No boot or service test |
 | Physical matrix above | NOT TESTED | Repeat every row on the new firmware |
 | Collaboration | PARTIAL | Issue 5 open without replies. relayd PRs 1 and 2 open without submitted reviews |
 | Upstream | PARTIAL | Separate board and driver changes. Mainline rebase and hardware evidence pending |
-| Publication | BLOCKED | Require binary validation, matching source and license audit, and explicit approval |
+| Publication | BLOCKED | Require corresponding source, license review and explicit approval |
