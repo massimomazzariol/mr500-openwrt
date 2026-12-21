@@ -38,8 +38,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "529078175043dae2591026bd7a24811978fee805f4d81221eb3a9275d6b78ad2",
-      "bytes": 4984,
+      "sha256": "38d5d2b36fd5172a95606ec50deb5963f88fd13886b7c401c04ab544a33601a2",
+      "bytes": 5156,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "1264fdea2a3ff1c4365faf0d5c4ca75fd4d2f8e364dfc16957c2811ed64d2cf6",
-      "bytes": 4679,
+      "sha256": "eca36c9f9a6edabbca3e6b42c7a2eb1797e3b419920b0466592e19608d3fb2a0",
+      "bytes": 6290,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -128,15 +128,15 @@
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "sha256": "8ac8b67287d7431f9186c72c4315d0790a77afc1535de94a66e93ddd239ec6c9",
-      "bytes": 4429,
+      "sha256": "67c817d079c16cd093270378c4f1030051691261831be7546ec674c64683e8e1",
+      "bytes": 4907,
       "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "docs/LICENSING.md",
-      "sha256": "beb0a15f45f662e7861d7d5b0aeaca56895e8d41630061681d7fbd8bf67ffb24",
-      "bytes": 3443,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
+      "sha256": "4692f8172fe0fd772a9e6a68d861d2f0f40fbdad0d031f1ae1239607fa365582",
+      "bytes": 5820,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "feeds.conf",
@@ -296,14 +296,26 @@
     },
     {
       "path": "releases/25.12.7-rc1/README.md",
-      "sha256": "f714dd2e48710459d29478f778bfae816e7f0567f1bde23e4ce0445e1ebb12be",
-      "bytes": 1840,
+      "sha256": "0f9e9706fb9124e284f8ac3107461d1b46a62ee891e21659381933a6a32d0b13",
+      "bytes": 1924,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "releases/25.12.7-rc1/REVIEW.md",
+      "sha256": "b4b6a9ae772a1ff208e8fc50bb344e7df60d8e81361b4713ec6697bbfa29905f",
+      "bytes": 3951,
       "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "releases/25.12.7-rc1/SHA256SUMS",
       "sha256": "13e50a442b5f398d306a34c187961feba0410159a37adc1cd74e9b5f5b215a20",
       "bytes": 387,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "releases/25.12.7-rc1/comparison.json",
+      "sha256": "721145493b41c38e93efb4a2fe34dbdfcbc1fc24fb44902d20a1313a018769d6",
+      "bytes": 3384,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -379,15 +391,39 @@
       "clearance": "Source candidate. Review required before publication."
     },
     {
+      "path": "releases/25.12.7-rc1/files.json",
+      "sha256": "f56de4e4f4adc23f0a37eae6b739d15fd66f14934473d7dd1eb255acf03ae341",
+      "bytes": 3219,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
       "path": "releases/25.12.7-rc1/final-mutations.json",
       "sha256": "a77d40abc09f9fce9601d6d6bfeb292a322c09d04bb74be0c14ea5a6fa1eb44d",
       "bytes": 2140,
       "clearance": "Source candidate. Review required before publication."
     },
     {
+      "path": "releases/25.12.7-rc1/firmware-hashes.json",
+      "sha256": "ad24b65394748aded62779d09095b0f6ac8d9aecd0ab0d51b3dd559ed74679f7",
+      "bytes": 362,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "releases/25.12.7-rc1/gates.json",
+      "sha256": "8665cbec4e42744abc6095a4bd9d4988d151b1c361f0175dbb03a432c763d76e",
+      "bytes": 1609,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
       "path": "releases/25.12.7-rc1/installed-packages.manifest",
       "sha256": "54dc556c10ac189a3510f615df2ecc8d18fb0847c8f9384cbba4f91bfad4f179",
       "bytes": 5553,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "releases/25.12.7-rc1/packages.json",
+      "sha256": "1777d8425892216d5ebb51a3b34c4e79449aa6c632c8a0402e8f4921d47d616b",
+      "bytes": 54653,
       "clearance": "Source candidate. Review required before publication."
     },
     {

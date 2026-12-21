@@ -10,6 +10,16 @@ On interface events and once per minute via cron, sms-tool reads GTCCINFO and GT
 
 Three signal LEDs indicate RSRP below -110 dBm, from -110 to below -95, or at least -95 with one, two or three bars respectively. Missing measurements clear the bars. The 4G lamp is steady for a primary carrier without an active secondary report. A state-2 secondary carrier produces a short dark pulse every second for 4G+. Unknown and offline states clear the lamp. Explicit LED assignments in UCI take precedence. These thresholds and flash patterns are local choices.
 
+## AT coordination verified offline on 2026-12-21
+
+The [NCM patch](../profiles/optional/lte/ncm.patch) opens /var/run/mr500-at.lock on descriptor 9 and takes a blocking exclusive lock before setup and teardown. Removing those two lines at each entry reproduces UPSTREAM ncm.sh exactly. The manufacturer, PIN, APN, PDP and dynamic DHCP paths are unchanged. Watchcat requests an interface restart through the normal network path.
+
+The sampler and band commands take the same exclusive lock without waiting. Contention returns status 1 before opening the modem. Retry a manual operation later. The band read, write and verification share one critical section. Sampling replaces /var/run/mr500-lte by rename and updates LEDs from the same parsed values. Status and LuCI read the cache without AT traffic. A skipped sample leaves the previous timestamp in place.
+
+With the extracted MIPS BusyBox under QEMU, a held test lock delayed both NCM operations. Releasing it produced the same NO_DEVICE result as UPSTREAM with a missing device fixture and stubbed netifd callbacks. The lock could be reacquired after exit. Both sample and bands 3 exited busy with the lock held. Paths and board identity were supplied by the test harness.
+
+The lock is advisory, shared by all NCM interfaces and has no wait timeout. An inherited descriptor can prolong the lock. Other protocols, manual AT tools and independent modem managers can bypass it. A stock NCM replacement lacks the lock marker and disables coordinated reads. These tests do not establish live attach, reconnect timing, absence of stalls or correct LED operation.
+
 ## Band control
 
 Use a wired management connection. Band changes can disconnect the modem and may persist across boots. Record the original modem settings before a change. Do not issue AT requests from another tool while netifd controls the port.

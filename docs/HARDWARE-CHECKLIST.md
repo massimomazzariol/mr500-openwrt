@@ -48,4 +48,7 @@ Evidence comes from the operator's physical trial with the [verified pair](../re
 | Physical matrix above | NOT TESTED | Repeat every row on the new firmware |
 | Collaboration | PARTIAL | Issue 5 open without replies. relayd PRs 1 and 2 open without submitted reviews |
 | Upstream | PARTIAL | Separate board and driver changes. Mainline rebase and hardware evidence pending |
-| Publication | BLOCKED | Require corresponding source, license review and explicit approval |
+| Baseline validator | PASS | [QEMU fixtures](../releases/25.12.7-rc1/REVIEW.md) accepted both profiles at compatibility 2.0 without force. Live state unverified |
+| AT coordination | PARTIAL | MIPS contention and native missing-device results match expectations. Live attach and recovery pending |
+| License inventory | PASS | [185 APK entries](../releases/25.12.7-rc1/packages.json), source mapping and four unchanged firmware blobs checked offline |
+| Publication | BLOCKED | Source and notices staged locally. Final distribution review and explicit approval required |

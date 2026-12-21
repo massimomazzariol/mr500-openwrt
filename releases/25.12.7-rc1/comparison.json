@@ -1,0 +1,155 @@
+{
+  "baseline": {
+    "bytes": 8389209,
+    "sha256": "b1006a062247f0cdcc234db89612fb2cfcf0ac9bacd894b45d13720deef394d6",
+    "version": "25.12.6",
+    "kernel": "6.12.112",
+    "kernel_sha256": "4ab564f79a9498cb621b6f72571d1d1509f7efb00b186791e7878a2af1dda57d",
+    "uimage_bytes": 3430975,
+    "squashfs_bytes": 4884474,
+    "squashfs_sha256": "4eb48072abad5fc0c8f328fb3c8b85acc9455b61483208c6fb5e90f4a8d712f9",
+    "offset": 3473408,
+    "dtb": "8774beee4e8cdf47326faae992c0b7f21c9908567e0a3fd71a03ca677c32bf1e",
+    "partitions": {
+      "uboot": [
+        0,
+        131072
+      ],
+      "firmware": [
+        131072,
+        16252928
+      ],
+      "dualconfig": [
+        16384000,
+        65536
+      ],
+      "ispconfig": [
+        16449536,
+        65536
+      ],
+      "romfile": [
+        16515072,
+        65536
+      ],
+      "config": [
+        16580608,
+        65536
+      ],
+      "filler": [
+        16646144,
+        65536
+      ],
+      "radio": [
+        16711680,
+        65536
+      ]
+    },
+    "compat": "2.0",
+    "device": [
+      "tplink,mr500-v1-eu"
+    ],
+    "revision": "r33311-981c978eff"
+  },
+  "upstream": {
+    "bytes": 8389209,
+    "sha256": "eaa935824f40f4b0aa0967cadb070d90c74ef5558cb746a52da96a433c8d2194",
+    "version": "25.12.7",
+    "kernel": "6.12.122",
+    "kernel_sha256": "4072ae3592a129d003de02798aa97fb9b0a57399ab9b9cd53538de9ddd8044e9",
+    "uimage_bytes": 3447514,
+    "squashfs_bytes": 4908414,
+    "squashfs_sha256": "262600845cb3c1e317ea24fba00bdc694b0959921e98254d03d9b92e69aa82e7",
+    "offset": 3473408,
+    "dtb": "8774beee4e8cdf47326faae992c0b7f21c9908567e0a3fd71a03ca677c32bf1e",
+    "partitions": {
+      "uboot": [
+        0,
+        131072
+      ],
+      "firmware": [
+        131072,
+        16252928
+      ],
+      "dualconfig": [
+        16384000,
+        65536
+      ],
+      "ispconfig": [
+        16449536,
+        65536
+      ],
+      "romfile": [
+        16515072,
+        65536
+      ],
+      "config": [
+        16580608,
+        65536
+      ],
+      "filler": [
+        16646144,
+        65536
+      ],
+      "radio": [
+        16711680,
+        65536
+      ]
+    },
+    "compat": "2.0",
+    "device": [
+      "tplink,mr500-v1-eu"
+    ],
+    "revision": "r33553-be3d18fc70"
+  },
+  "enhanced": {
+    "bytes": 8782425,
+    "sha256": "f37c4ddb289ae8428c95b1665b561dfc78ad896c887005dc9fd2664547ffd9ee",
+    "version": "25.12.7",
+    "kernel": "6.12.122",
+    "kernel_sha256": "4072ae3592a129d003de02798aa97fb9b0a57399ab9b9cd53538de9ddd8044e9",
+    "uimage_bytes": 3447514,
+    "squashfs_bytes": 5244660,
+    "squashfs_sha256": "a3ab647a904cc0851a3f7372ee6d59329a4130f7b5de969757476d66ef23379a",
+    "offset": 3473408,
+    "dtb": "8774beee4e8cdf47326faae992c0b7f21c9908567e0a3fd71a03ca677c32bf1e",
+    "partitions": {
+      "uboot": [
+        0,
+        131072
+      ],
+      "firmware": [
+        131072,
+        16252928
+      ],
+      "dualconfig": [
+        16384000,
+        65536
+      ],
+      "ispconfig": [
+        16449536,
+        65536
+      ],
+      "romfile": [
+        16515072,
+        65536
+      ],
+      "config": [
+        16580608,
+        65536
+      ],
+      "filler": [
+        16646144,
+        65536
+      ],
+      "radio": [
+        16711680,
+        65536
+      ]
+    },
+    "compat": "2.0",
+    "device": [
+      "tplink,mr500-v1-eu"
+    ],
+    "revision": "r33553-be3d18fc70"
+  }
+}
