@@ -52,3 +52,12 @@ Evidence comes from the operator's physical trial with the [verified pair](../re
 | AT coordination | PARTIAL | MIPS contention and native missing-device results match expectations. Live attach and recovery pending |
 | License inventory | PASS | [185 APK entries](../releases/25.12.7-rc1/packages.json), source mapping and four unchanged firmware blobs checked offline |
 | Publication | BLOCKED | Source and notices staged locally. Final distribution review and explicit approval required |
+
+## 2026-12-21 · RC1 test preparation
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Historical emulator retention | PASS | Compared 13 full archives against read-only source volumes and rechecked SHA256 before retirement. Private receipts cover 203747 regular files. All 15 other volumes and their attachment counts were preserved. No emulator restore trial. |
+| Live 25.12.6 preflight | NOT TESTED | Verify wired access, board name, release, compatibility 2.0, flash map, available RAM and overlay. Save a private configuration backup before staging an image. |
+| UPSTREAM 25.12.7 RC1 | NOT TESTED | Verify the copied sysupgrade digest and run the live validation described in the [upgrade review](../releases/25.12.7-rc1/REVIEW.md). Stop on disagreement. Check cold boot, retained settings and MT7663 readings after the separate upgrade step. |
+| ENHANCED 25.12.7 RC1 | NOT TESTED | Record UPSTREAM results first. Repeat validation against the running system before installation. Check LTE, LED, AT contention and recovery separately. |
