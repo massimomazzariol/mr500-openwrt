@@ -41,3 +41,22 @@ The safe source sets image compatibility 2.0 and the running board's compatibili
 version to 2.0. This should reject ordinary upgrades to old 1.x geometry; force
 options can bypass policy and must not be used. Both actual metadata and installed
 board policy must be checked on a full build and again on hardware.
+
+
+## Board definitions and remaining tests
+
+The test unit has XM25QH128A NOR. The two radio NVMEM cells start at offsets 0 and 0x8000 within radio. The romfile MAC cell at 0xf100 supplies GMAC0 and 2.4 GHz, with offsets +1 for WAN and -1 for 5 GHz. Verify addresses privately. MT7530 ports 1-3 are lan1-lan3. GMAC1 uses PHY4 for WAN. Validate physical ordering and DSA VLAN filtering on isolated clients.
+
+Active-low LEDs use GPIO 6 for power, 16 for WLAN (phy1tpt), 8 for WAN, 15 for LAN (br-lan), 13/14/10 for signal bars and 18 for the mobile link. Link state cannot establish CA. GPIO 3 emits KEY_WLAN and 4 emits KEY_RESTART. No dedicated WPS key is declared. Check rc.button and boot-time failsafe behavior on hardware.
+
+The 25.12.7 configuration selects nft-offload and crypto-hw-eip93. Module selection proves neither hardware activity nor a speedup. Test software flow offload separately from Ethernet PPE, leave both off for SQM measurements and check queue counters. USB NCM traffic needs independent tests. Use kernel crypto driver counters before attributing any benefit to EIP93.
+
+## Native sensors
+
+MT7663 exposes mt7615 hwmon. The original reading was unusable. The backport changes only MCU response parsing. The reviewed mt7603 sources contain no hwmon registration and the MT7621 board files define no thermal zone. No usable MT7530 or FG621-EA thermal interface has been established here. Physical sensor presence on those parts remains unknown. Do not infer absence from sysfs or treat a file as a working sensor. Check fault status, repeat samples and compare changes with load. Zero degrees can be legitimate on other hardware.
+
+## Modem ownership
+
+The packages feed pins ModemManager 1.24.0 with D-Bus, GLib and PPP, plus optional MBIM, QMI and QRTR. The LuCI frontend does not establish support for this USB composition. No FG621-EA session or resident memory measurement is available for this combination.
+
+Keep netifd/comgt-ncm as the single control path. Use interface events for connection state. A future status provider must serialize access with setup and teardown and expose one timestamped snapshot to LuCI and LEDs. Keep CA unknown without secondary-cell evidence. Do not start parallel AT polling, band locking, Watchcat recovery or ModemManager by default. Evaluate ModemManager with NCM management disabled, checking actual FG621-EA port selection, reconnects, installed dependency size and resident memory first.

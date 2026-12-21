@@ -1,32 +1,14 @@
-# Archer MR500 V1 EU - independent experimental OpenWrt project
+# TP-Link Archer MR500 V1 EU
 
-> **EXPERIMENTAL - UNTESTED ON PHYSICAL HARDWARE**
->
-> This independent OpenWrt port for the TP-Link Archer MR500 V1 EU has been validated offline only. No image from this project has been installed or booted on a physical MR500.
->
-> Installation may render the router unbootable and may require specialized recovery equipment. A safe installation and recovery procedure has not yet been verified. Hardware flashing is not currently recommended.
+Independent experimental port for OpenWrt ramips/mt7621. **25.12.6 passed a limited physical trial on one EU V1 unit on 20 December 2026.** The 25.12.7 candidate has no hardware qualification. No factory image was tested. Do not use the stock web updater or force an upgrade.
 
-**Earlier MR500 hardware identification, bring-up, modem and recovery research by [thezedt/mr500v1-openwrt](https://github.com/thezedt/mr500v1-openwrt) is a principal foundation of this work.** See [credits and exact provenance](docs/CREDITS-AND-PROVENANCE.md).
+The tested path was UART/U-Boot, TFTP initramfs, then LuCI sysupgrade. The device cold-booted from NOR without UART. Gigabit Ethernet, SSH, LuCI, persistent overlay and a 5 GHz AP worked. LTE data, RF performance, recovery and endurance remain open. See the [evidence register](docs/HARDWARE-CHECKLIST.md), [installation and recovery notes](INSTALL.md) and [changes](CHANGELOG.md).
 
-This project contains minimal device-support patches, a pinned UPSTREAM profile, optional profiles, reproducible source preparation, offline image validation and a read-only stock-shell diagnostic. The exact target is **TP-Link Archer MR500 V1 EU**. It is not an official OpenWrt release; no device submission or pull request to official OpenWrt is planned. OpenWrt and Linux remain their upstream authors' work.
+## Source and build
 
-The conservative firmware interval is `[0x20000,0xfa0000)` in 16-MiB SPI NOR. U-Boot and the configuration/calibration suffix are reserved. Compatibility version 2.0 protects ordinary sysupgrade from older geometry. Do not bypass it. See [layout](docs/HARDWARE-AND-GEOMETRY.md).
+[Build UPSTREAM](docs/BUILD.md) from v25.12.7, r33553-be3d18fc70, Linux 6.12.122. The [lock](sources.lock.json) pins all five feeds. The dedicated board ID is `tplink,mr500-v1-eu`. The [protected layout](docs/HARDWARE-AND-GEOMETRY.md) limits firmware to 15,872 KiB and requires compatibility 2.0. Preserve this unit's factory data. Official images and the attended upgrade service do not target this custom profile.
 
-## OpenWrt base
-
-This branch targets the stable release **OpenWrt v25.12.6** (`64900e756e`, `r33311-981c978eff`, Linux 6.12), with the feed commits pinned by that release. `sources.lock.json` records every pin.
-
-The first experimental release (`experimental-upstream-20261009`) was built on an OpenWrt `main` snapshot (`bb6df54d9d`, `r36880`, Linux 6.18). That code is preserved unchanged on the `archive/snapshot-r36880` branch and the `archive-snapshot-r36880` tag. Its build metadata stays in `releases/upstream-20261009/` as history. No v25.12.6 image has been built or published yet.
-
-## Package set
-
-UPSTREAM follows the official OpenWrt v25.12.6 release images for ramips/mt7621: the target default packages, the MR500 device packages, and the LuCI web interface with HTTPS (`luci` and `luci-ssl`, which pull `luci-light`, `luci-app-firewall`, `luci-app-package-manager`, `uhttpd` and `px5g-mbedtls`), plus `luci-proto-ncm` for the LTE modem. The official MR600 v2 EU image, the template of this device, has a 8,323,635-byte sysupgrade with this set; the MR500 limit is 16,252,928 bytes.
-
-Differences from the official images:
-
-- No attended sysupgrade (`luci-app-attendedsysupgrade`, `owut`): the official upgrade server does not know this device, so it cannot build images for it.
-- Packages are signed with a key generated on the build host. The image also trusts the official 25.12 key (`openwrt-keyring`), so userspace packages from `downloads.openwrt.org/releases/25.12.6` install with `apk`. Kernel modules must come from the same build, because the kernel differs from the official one.
-- Buildbot-only outputs (all kmods, SDK, ImageBuilder, debug info) are not built.
+UPSTREAM uses the target defaults, mt76, LuCI HTTPS and NCM. ENHANCED composes optional profiles. Build matching kernel packages locally and keep signing keys private.
 
 ## LTE modem
 
@@ -34,7 +16,7 @@ The Fibocom FG621-EA is driven by OpenWrt's `ncm` protocol (`comgt-ncm`), with t
 
 In LuCI, *Network > Interfaces > wwan0* sets the SIM PIN, APN, PDP type (IPv4, IPv6 or both) and the network mode (LTE, UMTS or automatic). The authentication, username and password fields are ignored on this modem: the upstream Fibocom profile sends no credentials, so an APN that requires PAP/CHAP does not connect. The 4G LED follows the `wwan0` link, unless a 4G LED is configured in *System > LED Configuration*. A sysupgrade that keeps settings from the `20261009` images moves their DHCP-on-`eth1` `wwan0` to `ncm` and drops their stale 4G LED entry; customized settings are left alone.
 
-Not covered by official LuCI: signal strength, operator and SIM status, SMS and band locking. The three signal LEDs are not driven. None of this is verified on hardware yet; see the [hardware checklist](docs/HARDWARE-CHECKLIST.md). On connect, `ncm` writes the PDP context (`AT+CGDCONT`) and starts the data call (`AT+GTRNDIS`); it does not change the modem USB mode or firmware.
+Not covered by official LuCI: signal strength, operator and SIM status, SMS and band locking. The three signal LEDs are not driven. Only USB enumeration has been confirmed; see the [hardware checklist](docs/HARDWARE-CHECKLIST.md). On connect, `ncm` writes the PDP context (`AT+CGDCONT`) and starts the data call (`AT+GTRNDIS`); it does not change the modem USB mode or firmware.
 
 ## Optional profiles
 
@@ -43,16 +25,15 @@ Optional profiles add to the UPSTREAM seed configuration. Select them with `scri
 | Profile | Adds |
 |---|---|
 | `relayd-fixes` | `relayd` and its LuCI protocol `luci-proto-relay` ("Relay bridge"), with two package patches for Wi-Fi client relay bridges: directed ARP host-expiry probes ([openwrt/relayd#2](https://github.com/openwrt/relayd/pull/2)) and DHCP replies unicast to the client `chaddr` ([openwrt/relayd#1](https://github.com/openwrt/relayd/pull/1)). See [openwrt/openwrt#24446](https://github.com/openwrt/openwrt/issues/24446) |
+| `htop-sensors` | Optional htop 3.5.3 APK with libsensors and direct hwmon fallback |
+| `diagnostics` | Watchcat and iperf3 as separate APKs |
 
-The relayd patches are not merged upstream yet. They apply only to relayd `708a76fa`, the version that v25.12.6 ships, and preparation stops if the package source differs. The image-size gate (`check-size`, 15,872 KiB) still applies to every combination.
+The relayd patches are not merged upstream yet. They apply only to relayd `708a76fa`, the version that v25.12.7 ships, and preparation stops if the package source differs. The image-size gate (`check-size`, 15,872 KiB) still applies to every combination.
 
-## Images and source
 
-The [experimental releases](https://github.com/massimomazzariol/mr500-openwrt/releases) provide frozen UPSTREAM initramfs, factory and sysupgrade images, SHA256SUMS, build metadata, license notices and a corresponding-source bundle. PERSONAL customizations and images are not distributed here. The `factory` image is **not verified for TP-Link's stock web interface**. This project provides no qualified physical installation procedure or real-flashing command.
+## References
 
-[Build instructions](docs/BUILD.md) describe pinned source preparation. All three image formats of the first release passed offline header/checksum, conservative DTB/layout and filesystem/metadata validation; sysupgrade metadata uses compatibility 2.0. These checks establish file properties, not boot, Ethernet/Wi-Fi/LTE operation, correct calibration, safe installation or recovery. Physical verification is pending December 2026.
-
-The [read-only diagnostic](docs/DIAGNOSTIC.md) reports evidence and unknowns without opening flash/watchdog devices or changing services. QEMU tests execute its actual static MIPS code but do not emulate the stock kernel or MT7621 controller.
+See [credits](docs/CREDITS-AND-PROVENANCE.md) for thezedt's MR500 work, kristofer84's MR600 build kit and upstream authors. The [read-only diagnostic](docs/DIAGNOSTIC.md) is separate from the firmware.
 
 ## Licensing
 

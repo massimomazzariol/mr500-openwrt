@@ -1,6 +1,6 @@
 # Prepare and build UPSTREAM
 
-The source base is OpenWrt v25.12.6. `sources.lock.json` pins the OpenWrt commit, the feed commits, the relayd and firmware-utils versions and `SOURCE_DATE_EPOCH` (the release `version.date`).
+The source base is OpenWrt v25.12.7. `sources.lock.json` pins the OpenWrt commit, the feed commits, the relayd and firmware-utils versions and `SOURCE_DATE_EPOCH` (the release `version.date`).
 
 ```sh
 python3 scripts/prepare_source.py /absolute/new-build
@@ -14,13 +14,19 @@ The UPSTREAM seed includes LuCI with HTTPS, as in official release images. Add o
 python3 scripts/prepare_source.py /absolute/new-build --with relayd-fixes
 ```
 
-Preparation clones OpenWrt at tag `v25.12.6` and checks that it resolves to the locked commit and version. It fetches the feeds pinned in `feeds.conf` and checks every feed commit. It applies `patches/upstream/*.patch`, then writes `.config` from `profiles/upstream/seed.config` plus the `seed.config` of each selected profile. A profile with `package-patches.json` copies hash-checked patches into that package, and stops if the package source version differs from the one the patches were written for. The output directory must be new. Nothing is compiled, and no device is accessed.
+Preparation clones OpenWrt at tag `v25.12.7` and checks that it resolves to the locked commit and version. It fetches the feeds pinned in `feeds.conf` and checks every feed commit. It applies `patches/upstream/*.patch`, then writes `.config` from `profiles/upstream/seed.config` plus the `seed.config` of each selected profile. A profile with `package-patches.json` copies hash-checked patches into that package, and stops if the package source version differs from the one the patches were written for. The output directory must be new. Nothing is compiled, and no device is accessed.
 
-`build.py` runs `make defconfig`, so the resolved configuration is generated on the build host. A resolved v25.12.6 configuration has not been frozen yet; it will be published with the first v25.12.6 build. `python3 scripts/test_prepare_source.py` and `python3 scripts/test_board_files.py` run the offline profile and board-file checks. Physical checks are listed in [HARDWARE-CHECKLIST.md](HARDWARE-CHECKLIST.md).
+`build.py` runs `make defconfig`, so the resolved configuration is generated on the build host. `python3 scripts/test_prepare_source.py` and `python3 scripts/test_board_files.py` run the offline profile and board-file checks. Physical checks are listed in [HARDWARE-CHECKLIST.md](HARDWARE-CHECKLIST.md).
 
 Host requirements: Linux x86-64, GNU build tools, GCC/G++, GNU make, Perl, Python 3.12 or newer, Git, patch/quilt, pkgconf, flex/bison, ncurses development files, zstd/xz/bzip2, OpenSSL development files and usual OpenWrt build prerequisites. Budget at least 16 GiB of build space plus source storage and several GiB RAM. Clone this repository on Linux, or with `core.autocrlf=false`: `.gitattributes` keeps patches byte-exact, but older clones may still hold CRLF copies.
 
 Package-signing private keys are not part of this repository and must be generated independently. Signing keys and host/tool versions can change rebuilt bytes.
+
+## ENHANCED
+
+After validating UPSTREAM, prepare a separate output with `--with htop-sensors --with relayd-fixes --with diagnostics`. The optional htop patch targets the exact packages feed archive. Leave HTOP_LMSENSORS enabled to allow runtime use of libsensors. With sensors disabled at configure time the Linux backend reads hwmon directly. Only relayd and its LuCI protocol are selected for inclusion by these overlays. Watchcat and iperf3 are built as modules. Do not enable a watchdog without a tested connectivity policy.
+
+Keep the working tree, dl, staging_dir and build_dir together on native Linux storage. Reuse unchanged builds incrementally. Share only hash-verified downloads between revisions. Save the resolved configuration, package manifest, version, feeds, source patches, corresponding source, license notices, public keys and SHA256SUMS before changing profile. Keep one current work tree per active ABI. Retire temporary duplicates only after matching the archived digest. Never prune signing keys, calibration backups or hardware-tested artifacts.
 
 ## First release (OpenWrt main snapshot)
 

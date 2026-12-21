@@ -15,6 +15,26 @@ PROFILE = ps.OPTIONAL / 'relayd-fixes'
 
 
 class PackagePatches(unittest.TestCase):
+    def test_pinned_packages(self):
+        for profile in (ps.D / 'profiles/upstream', ps.OPTIONAL / 'htop-sensors'):
+            manifest = json.loads((profile / 'package-patches.json').read_text())
+            with tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                recipe = root / manifest['package']
+                recipe.mkdir(parents=True)
+                makefile = recipe / 'Makefile'
+                version = manifest['source_version']
+                if 'source_hash' in manifest:
+                    makefile.write_text(f'PKG_VERSION:={version}\nPKG_HASH:=wrong\n')
+                    with self.assertRaises(SystemExit):
+                        ps.install_package_patches(root, profile)
+                    makefile.write_text(f'PKG_VERSION:={version}\nPKG_HASH:={manifest["source_hash"]}\n')
+                else:
+                    makefile.write_text(f'PKG_SOURCE_VERSION:={version}\n')
+                ps.install_package_patches(root, profile)
+                for patch in manifest['patches']:
+                    self.assertEqual(ps.digest(recipe / 'patches' / patch['file']), patch['sha256'])
+
     def tree(self, version):
         tmp = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)

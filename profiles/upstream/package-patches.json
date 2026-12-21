@@ -1,0 +1,10 @@
+{
+  "package": "package/kernel/mt76",
+  "source_version": "39c960c3ada558b4c2e7915772483d3731573d09",
+  "patches": [
+    {
+      "file": "0301-mt7663-temperature.patch",
+      "sha256": "bd8dc0efd89ca5417ab53114f2bd85576b443e806183856fb3d1326f1fb9f086"
+    }
+  ]
+}

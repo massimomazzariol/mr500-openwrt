@@ -1,7 +1,7 @@
 {
   "schema": "mr500-publication-allowlist-v1",
   "scope": "public",
-  "history": "fresh reviewed export; historical Git objects not imported",
+  "history": "Source candidate. Binary release review remains separate.",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,6 +14,33 @@
       "sha256": "fc6dcf0cde830862699733e7b35515e470dad96957344cd9511903e44fc1be8e",
       "bytes": 160,
       "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "9ee58f63b91dad889dcc17a17ff0eda83474861d37abf13568fa36ef55d0e323",
+      "bytes": 888,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "INSTALL.md",
+      "sha256": "8b0152a5e5d789708cfd6d401b981ced9578a9793cd318eafc8a4599095ccaa4",
+      "bytes": 2376,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "4a4d5c03ac503d809243f9d8de5517601e345990a85b6a59666c3f1caca02474",
+      "bytes": 18644,
+      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
+      "original_source": "work/mr500-public-project/LICENSE",
+      "original_source_sha256": "4a4d5c03ac503d809243f9d8de5517601e345990a85b6a59666c3f1caca02474",
+      "modified_or_sanitized": false
+    },
+    {
+      "path": "README.md",
+      "sha256": "4aae1d0f3148d90bad515a267b31d4a9ae8e620d28f4ecfa1761a7fbd392c417",
+      "bytes": 4325,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "diagnostic/binary-provenance.json",
@@ -71,15 +98,15 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "faac35a856f7904f24ca5038eaee281b091d4a9f5a577e55e50509d33ebe7f1d",
-      "bytes": 3035,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
+      "sha256": "d2ef002b2619b8f5aa0830db0e7e53a321594bcef7e4801f33a865bca5c5a640",
+      "bytes": 3995,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "docs/CREDITS-AND-PROVENANCE.md",
-      "sha256": "1d4bcfdda08c17d7d1967b338df1f4d5ce65b74e644cf76ca111330115bc644c",
-      "bytes": 4565,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
+      "sha256": "41c034e6cd18cfaf7683f3c09a72a76b72018640bdb778cc85206067996f5235",
+      "bytes": 5225,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "docs/DIAGNOSTIC.md",
@@ -89,18 +116,15 @@
     },
     {
       "path": "docs/HARDWARE-AND-GEOMETRY.md",
-      "sha256": "64372ab494765f7eafcf5c9c58ed560c5e52238108bb0f7596b28f944fee341a",
-      "bytes": 2586,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "original_source": "work/mr500-public-project/docs/HARDWARE-AND-GEOMETRY.md",
-      "original_source_sha256": "1a273158188e42f611900a5466a9ddbc80de268b0944aa9fb290a2dd4e8acb85",
-      "modified_or_sanitized": true
+      "sha256": "30c1a48b3f22e006f32498e8361a37ed80d1d4a04b5ebc7591f8f99616c42bff",
+      "bytes": 5038,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "sha256": "30b9b201d0fc75f6e66c1242d25fc8920cbd284568267a5f4ba0682e08f6e4df",
-      "bytes": 3561
+      "sha256": "b0de00f70a406924241a7657baa1879942003459b0e206b679e5117b02de4c0c",
+      "bytes": 3670,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "docs/LICENSING.md",
@@ -110,21 +134,9 @@
     },
     {
       "path": "feeds.conf",
-      "sha256": "037f68494e8cf059f7cb49dbce7e0f73a3da4db1e73b2b8b7477ff2d2676f40b",
+      "sha256": "4b47151d04dfea98dcd5419f23804d686f2a4c2ed25983df9d736e50ebc97e77",
       "bytes": 487,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "original_source": "work/mr500-public-project/feeds.conf",
-      "original_source_sha256": "ff4ddb657987c5cdc17f622ab2d030915c11745384ba229905ca3f64aa1d00b3",
-      "modified_or_sanitized": true
-    },
-    {
-      "path": "LICENSE",
-      "sha256": "4a4d5c03ac503d809243f9d8de5517601e345990a85b6a59666c3f1caca02474",
-      "bytes": 18644,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "original_source": "work/mr500-public-project/LICENSE",
-      "original_source_sha256": "4a4d5c03ac503d809243f9d8de5517601e345990a85b6a59666c3f1caca02474",
-      "modified_or_sanitized": false
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "patches/upstream/001-device-support.patch",
@@ -143,6 +155,30 @@
       "original_source": "work/mr500-public-project/patches/upstream/002-protected-layout.patch",
       "original_source_sha256": "5f6f3647ad34be750eb1de3e7b970a71dcebe52c8f936f78e6ac55df51945b06",
       "modified_or_sanitized": true
+    },
+    {
+      "path": "profiles/optional/diagnostics/seed.config",
+      "sha256": "1ada9bd3284cd406973c67b98c9c18a0304b9ca96bd2cbd561be6c3dbe4bac24",
+      "bytes": 50,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/optional/htop-sensors/package-patches.json",
+      "sha256": "abc4ae3b7bb054cd693289418ce1abb249f9fbb02734b88d0d5850ced06c21db",
+      "bytes": 318,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/optional/htop-sensors/patches/100-hardware-sensors.patch",
+      "sha256": "b31bca84f528d30ed256359f62f80c6f5aca1e9711c64171e6d924aae54242dd",
+      "bytes": 42504,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/optional/htop-sensors/seed.config",
+      "sha256": "ba01d25f3b8750d7bef267a78cd545c484ba92c5103a8ef2721399b81d1b9925",
+      "bytes": 46,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "profiles/optional/relayd-fixes/package-patches.json",
@@ -169,6 +205,18 @@
       "bytes": 133
     },
     {
+      "path": "profiles/upstream/package-patches.json",
+      "sha256": "47f7eee150ed94f5c2f97fa9452d3e1d343be6b8491b35af37c3cfbe6075db57",
+      "bytes": 265,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/upstream/patches/0301-mt7663-temperature.patch",
+      "sha256": "bd8dc0efd89ca5417ab53114f2bd85576b443e806183856fb3d1326f1fb9f086",
+      "bytes": 1655,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
       "path": "profiles/upstream/seed.config",
       "sha256": "6c57b7e97a003065920e14d4ee9bb4711adb3b3f6daa9bace99ad3b85494f566",
       "bytes": 380,
@@ -178,9 +226,24 @@
       "modified_or_sanitized": true
     },
     {
-      "path": "README.md",
-      "sha256": "09e6dbb72dbfa9bc2791bbfce47d634bce87b3b732b909eec1590850bfe0e425",
-      "bytes": 6983,
+      "path": "releases/25.12.6/SHA256SUMS",
+      "sha256": "c609a52243d391c5457174d6c9d81210279b7a2dd459156d77ed34c36f6059f9",
+      "bytes": 387,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "releases/upstream-20261009/SHA256SUMS",
+      "sha256": "1215c73ced5d55c890dfc7d2903552e6d4121a13942212695fee4c5843f177ba",
+      "bytes": 387,
+      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
+      "original_source": "work/artifacts-mr500-upstream-20261009/SHA256SUMS",
+      "original_source_sha256": "1215c73ced5d55c890dfc7d2903552e6d4121a13942212695fee4c5843f177ba",
+      "modified_or_sanitized": false
+    },
+    {
+      "path": "releases/upstream-20261009/SOURCES-SHA256SUMS",
+      "sha256": "098a077ceef4b4cfd978eea6dfff494d3d27da467a29c1a7cdacab245328939b",
+      "bytes": 198,
       "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
     },
     {
@@ -265,24 +328,9 @@
       "modified_or_sanitized": false
     },
     {
-      "path": "releases/upstream-20261009/SHA256SUMS",
-      "sha256": "1215c73ced5d55c890dfc7d2903552e6d4121a13942212695fee4c5843f177ba",
-      "bytes": 387,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "original_source": "work/artifacts-mr500-upstream-20261009/SHA256SUMS",
-      "original_source_sha256": "1215c73ced5d55c890dfc7d2903552e6d4121a13942212695fee4c5843f177ba",
-      "modified_or_sanitized": false
-    },
-    {
       "path": "releases/upstream-20261009/source-bundle-manifest.json",
       "sha256": "8a7be8eaa446d4a7de6f80e9d6ca8ffef722a94536dbdc4cddb9a9a404fd2b18",
       "bytes": 12773,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
-    },
-    {
-      "path": "releases/upstream-20261009/SOURCES-SHA256SUMS",
-      "sha256": "098a077ceef4b4cfd978eea6dfff494d3d27da467a29c1a7cdacab245328939b",
-      "bytes": 198,
       "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
     },
     {
@@ -296,15 +344,15 @@
     },
     {
       "path": "scripts/build.py",
-      "sha256": "cc900e554c2083ddf2924a765dfc8922852ae105b7be80dfb72a37798fea989f",
-      "bytes": 1417,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
+      "sha256": "66d2c5c89abae08d4379848676dfd9bdaba4763a9c3cde26df5662923732afa8",
+      "bytes": 2078,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "scripts/prepare_source.py",
-      "sha256": "c882c7a11b3899c859115f6d372f95d9e7292848b357eb119844fad5ce250f76",
-      "bytes": 3894,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data"
+      "sha256": "44e2741b4677ca8d9ac5ce7505bfbdc2175a45ef99914fb1d56a1edcaa703244",
+      "bytes": 4520,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "scripts/test_board_files.py",
@@ -314,9 +362,9 @@
     },
     {
       "path": "scripts/test_prepare_source.py",
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "sha256": "1104e5a077f050616a3fb05be45d75b756b66153bc029d78ffa113dd4ccfdfef",
-      "bytes": 2111
+      "sha256": "ffac3cee5ab0390a4747d2ac0966ec84ae606341ca595c01a9cd2a2ecf53a61e",
+      "bytes": 3271,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "scripts/test_validator.py",
@@ -338,12 +386,9 @@
     },
     {
       "path": "sources.lock.json",
-      "sha256": "10a51af6ab59d5296bf0299b49ec45086c9d6dea92516d2c797d765c3c501c91",
+      "sha256": "ed3cd6a71e872da004872ce4f394d2e167dc52cc954a90567cfd515870bb3f72",
       "bytes": 665,
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "original_source": "work/mr500-public-project/sources.lock.json",
-      "original_source_sha256": "5fb03935d7abde0d6e2f05967a5af584c74ba5ef8ea82f5555ffc74778878837",
-      "modified_or_sanitized": true
+      "clearance": "Source candidate. Review required before publication."
     }
   ]
 }

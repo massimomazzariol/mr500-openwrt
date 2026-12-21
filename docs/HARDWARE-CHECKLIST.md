@@ -1,48 +1,46 @@
-# Hardware checklist
+# Hardware and release checklist
 
-Offline checks prove patches, configuration, packaging and image size. They cannot prove that the modem, SIM, Wi-Fi calibration, LEDs or buttons work. Use this list on the first physical MR500, together with the recovery preparation in [layout](HARDWARE-AND-GEOMETRY.md). Record each result.
+Each section fixes the date, firmware and evidence for all its rows. PASS applies only to the named observation. Append new dated results without overwriting earlier trials.
 
-## Before the first OpenWrt boot
+## 2026-12-20 · 25.12.6 r33311-981c978eff · one EU V1
 
-Save the modem state from the stock shell, so it can be restored later. Even an initramfs boot brings up `wwan0`, and `ncm` then writes PDP context 1.
+Evidence comes from the operator's physical trial with the [verified pair](../releases/25.12.6/SHA256SUMS). Linux 6.12.112, SquashFS and JFFS2. No live device access during the subsequent review.
 
-```
-AT+GTUSBMODE?
-AT+GTAUTOCONNECT?
-AT+CGDCONT?
-AT+GTRNDIS?
-```
+| Check | Result | Observation and limit |
+|---|---|---|
+| Initramfs, LuCI sysupgrade and NOR boot | PASS | UART/TFTP then permanent install and cold boot without serial |
+| Overlay, SSH, LuCI | PASS | LAN changed and persisted. Laptop management worked |
+| Smartphone LuCI | PARTIAL | One handset failed. Reproduce with browser and network traces before attributing to Wi-Fi |
+| Memory and flash | PARTIAL | 118344 KiB total, 41060 KiB available. 7.1 of 7.5 MiB overlay free at one sample |
+| Ethernet and bridge | PARTIAL | Gigabit link and LAN/WLAN traffic. Verify each jack, MAC, VLAN isolation and WAN DHCP |
+| 2.4 GHz | PARTIAL | Radio detected. AP and traffic pending |
+| 5 GHz AP | PASS | VHT80 MCS9 NSS2, ICMP, TCP and HTTP 200. No failed TX reported in short trial |
+| WPA2, WPA3-Personal | PASS | Association with WPA2 and SAE H2E with PMF |
+| Calibration | PARTIAL | Two radios detected and 5 GHz traffic. Validate both EEPROMs and range |
+| Throughput and coverage | NOT TESTED | 866.7 Mbps TX/RX was PHY rate only |
+| DHCPv4 | PASS | Wi-Fi client obtained a lease |
+| IPv6 | PARTIAL | Address assignment only. Routing and delegation pending |
+| DNS | NOT TESTED | Check local and upstream resolution separately |
+| FG621-EA LTE | PARTIAL | NCM and ttyUSB detected. Test SIM, APN, PIN, WAN isolation, data and reconnection |
+| CA, band selection and signal | NOT TESTED | Need serving and secondary cell evidence |
+| MT7663 hwmon | FAIL | PCI 0x7663, mt7615_phy1 temp1_input remained zero with AP active |
+| Other temperatures | NOT TESTED | No verified native readings |
+| Power, LAN, WAN, Wi-Fi, bars, 4G/4G+ | NOT TESTED | Compare triggers to physical state |
+| WLAN/WPS, reset, factory reset, failsafe | NOT TESTED | Confirm key events before any destructive action |
+| PPE, software offload, EIP93 and SQM | NOT TESTED | Measure traffic paths and counters separately |
+| Factory, rollback and recovery | NOT TESTED | Successful RAM boot does not prove recovery |
+| Stability 24-72 h, 7 d, 30 d | NOT TESTED | Record reconnects, memory, logs and errors at each interval |
 
-Record the stock modem firmware revision (`AT+CGMR`) as well. Do not change the USB mode while qualifying the device.
+## 2026-12-21 · 25.12.7 r33553-be3d18fc70 · offline
 
-The stock firmware itself forces USB mode 36 (NCM) at every boot and clears PDP context 1 before each connection, using context 2 for data. Returning to stock therefore restores both; the saved values are a cross-check.
-
-## RAM-only test before installing
-
-Run every check below from the initramfs image first. It runs from RAM and writes nothing to the NOR flash; a power cycle returns to stock. It needs the serial console (3.3 V UART, 115200 8N1) and a TFTP server, as documented by thezedt.
-
-1. Interrupt U-Boot with `4` or `tpl`, load `openwrt-...-tplink_mr500-v1-eu-initramfs-kernel.bin` with `tftpboot`, then `bootm`.
-2. Before anything else, copy every partition of this router to the PC over SSH (`cat /proc/mtd`, then each `/dev/mtdN`). The `romfile`, `config` and `radio` partitions hold this unit's MAC addresses, identity and Wi-Fi calibration; no other dump can replace them. Keep the copies off the router and record their SHA-256.
-3. Go through the modem, SIM and board checks below. Only when they pass, install the sysupgrade image from the initramfs system.
-4. If a check fails, power cycle: the router boots stock again. Report the failing check with `logread` and `dmesg`.
-
-## Modem and SIM
-
-1. `ls /dev/ttyUSB*` shows the option ports. `/dev/ttyUSB0` answers `AT` with `OK`. If another port answers instead, set it as the modem device of `wwan0` in LuCI and report it.
-2. `ifstatus wwan0` and `ifstatus wwan0_4` are up, and `wwan0_4` has an IPv4 address.
-3. A LAN client reaches the internet over LTE, with the WAN cable unplugged.
-4. With a PIN-locked SIM: a wrong PIN leaves `wwan0` down with `PIN_FAILED` in `logread`; the correct PIN set in LuCI connects.
-5. An APN set in LuCI is used: `AT+CGDCONT?` shows it after reconnecting.
-6. The network mode set in LuCI (LTE, UMTS, automatic) is accepted without `SETMODE_FAILED`.
-7. The 4G LED turns on with the `wwan0` link and off when the interface is stopped.
-8. `uci show firewall` lists `wwan0` once in the `wan` zone, also after a reboot and after a sysupgrade that keeps settings.
-9. After a kept-settings sysupgrade from a `20261009` image, `wwan0` uses `proto ncm` on `/dev/ttyUSB0`, `wwan06` and the old `led_4g` entry are gone.
-
-## Board
-
-1. Ethernet: `lan1`-`lan3` and `wan` link and pass traffic; `wan` gets a DHCP address.
-2. MAC addresses: LAN uses the label MAC, WAN is LAN+1, and the radios match the stock assignment.
-3. Wi-Fi: 2.4 GHz (MT7603E) and 5 GHz (MT7613) start, scan and pass traffic at expected range. Weak signal or no start can point to wrong calibration data.
-4. LEDs: power, LAN, WAN and WLAN follow their triggers.
-5. Buttons: `reset` reboots on a short press, factory-resets on a long press, and enters failsafe during boot; `wlan` toggles the radios.
-6. `sysupgrade -T` accepts the sysupgrade image, and the compatibility check rejects images without compatibility 2.0.
+| Check | Result | Evidence and limit |
+|---|---|---|
+| Source and layout | PASS | Official tag, five feed HEADs, device patches and formatter dry run matched |
+| MT7663 | PARTIAL | Verified mt76 archive and patch series. Compare idle and loaded values on hardware |
+| Build and sysupgrade | PARTIAL | Seed resolved including LuCI HTTPS and NCM. Require three validated outputs before release |
+| relayd | PARTIAL | Both patches applied to 708a76fa. Resulting Git blobs match historical main.c e0d2b1a9 and dhcp.c c98e522f. Packet tests pending |
+| htop | PARTIAL | Linux host 3.5.3 built with and without libsensors. Target APK and real display pending |
+| Physical matrix above | NOT TESTED | Repeat every row on the new firmware |
+| Collaboration | PARTIAL | Issue 5 open without replies. relayd PRs 1 and 2 open without submitted reviews |
+| Upstream | PARTIAL | Separate board and driver changes. Mainline rebase and hardware evidence pending |
+| Publication | BLOCKED | Require binary validation, matching source and license audit, and explicit approval |

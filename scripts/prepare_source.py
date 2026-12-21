@@ -30,8 +30,12 @@ def install_package_patches(tree, profile):
     """Copy hash-checked package patches; refuse if the package source moved."""
     manifest = json.loads((profile / 'package-patches.json').read_text())
     recipe = tree / manifest['package']
-    if 'PKG_SOURCE_VERSION:=' + manifest['source_version'] not in (recipe / 'Makefile').read_text():
+    makefile = (recipe / 'Makefile').read_text().splitlines()
+    variable = 'PKG_VERSION' if 'source_hash' in manifest else 'PKG_SOURCE_VERSION'
+    if variable + ':=' + manifest['source_version'] not in makefile:
         raise SystemExit(f'{profile.name}: {manifest["package"]} is not at {manifest["source_version"]}')
+    if 'source_hash' in manifest and 'PKG_HASH:=' + manifest['source_hash'] not in makefile:
+        raise SystemExit(f'{profile.name}: unexpected upstream archive')
     target = recipe / 'patches'
     target.mkdir(exist_ok=True)
     for row in manifest['patches']:
@@ -51,17 +55,20 @@ def main():
                    help='optional profile to include (repeatable)')
     args = a.parse_args()
     lock = json.loads((D / 'sources.lock.json').read_text())
+    args.output = args.output.resolve()
     if args.output.exists():
         raise SystemExit('Output must be new; existing files are never overwritten')
     args.output.mkdir(parents=True)
     tree = args.output / 'openwrt'
 
-    git('clone', '--branch', lock['base_tag'], lock['source_url'], str(tree), cwd=args.output)
+    git('clone', '--depth', '1', '--branch', lock['base_tag'], lock['source_url'], str(tree), cwd=args.output)
     if git('rev-parse', 'HEAD', cwd=tree) != lock['base_revision']:
         raise SystemExit(f'{lock["base_tag"]} does not resolve to {lock["base_revision"]}')
     if (tree / 'version').read_text().strip() != lock['base_version']:
         raise SystemExit('OpenWrt version file differs from sources.lock.json')
 
+    if (tree / 'version.date').read_text().strip() != lock['epoch'] or (tree / 'feeds.conf.default').read_text() != (D / 'feeds.conf').read_text():
+        raise SystemExit('Release date or feed pins differ from the official tag')
     shutil.copyfile(D / 'feeds.conf', tree / 'feeds.conf')
     subprocess.run(['./scripts/feeds', 'update', '-a'], cwd=tree, check=True)
     feeds = {feed: git('rev-parse', 'HEAD', cwd=tree / 'feeds' / feed) for feed in lock['feeds']}
@@ -71,6 +78,7 @@ def main():
     for patch in sorted((D / 'patches/upstream').glob('*.patch')):
         git('apply', str(patch), cwd=tree)
 
+    install_package_patches(tree, D / 'profiles/upstream')
     config = (D / 'profiles/upstream/seed.config').read_text()
     for name in args.profiles:
         profile = OPTIONAL / name

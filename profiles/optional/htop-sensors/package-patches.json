@@ -1,0 +1,11 @@
+{
+  "package": "feeds/packages/admin/htop",
+  "source_version": "3.5.3",
+  "source_hash": "edf25ee020a5263ffbef9eef5a8c14392bf74e78b3d5c8bc64d9343dd9a82605",
+  "patches": [
+    {
+      "file": "100-hardware-sensors.patch",
+      "sha256": "b31bca84f528d30ed256359f62f80c6f5aca1e9711c64171e6d924aae54242dd"
+    }
+  ]
+}

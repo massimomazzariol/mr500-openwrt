@@ -1,16 +1,16 @@
 {
-  "base_tag": "v25.12.6",
-  "base_revision": "64900e756efa667774214f9c6b17c113222e01f7",
-  "base_version": "r33311-981c978eff",
+  "base_tag": "v25.12.7",
+  "base_revision": "9b2171e9c4934faed2e074f9075c26686b55b505",
+  "base_version": "r33553-be3d18fc70",
   "source_url": "https://git.openwrt.org/openwrt/openwrt.git",
   "feeds": {
-    "packages": "093d551675b1119a06ef224d419905e8d6b2af1a",
-    "luci": "75a306df84a020c57a631ef5b4c02ace56d93387",
-    "routing": "48c808034414a2112cf9d5261a20a320e8d0d170",
-    "telephony": "2618106d5846a4a542fdf5809f0d3ed228ce439b",
+    "packages": "68f46d5b72031fee03fb43cce1ec09899c4e7dc2",
+    "luci": "4574ce50db23612dffab7edd4ea2c3ac4bdc72c6",
+    "routing": "bfe1c696846e6c5bf69df97d155f639879cf9729",
+    "telephony": "c58ec5a6703966dcccb53d0919698c8aba3a9ef5",
     "video": "094bf58da6682f895255a35a84349a79dab4bf95"
   },
   "relayd_version": "708a76faa7a1f2f62af83303efea0eb760d99c62",
-  "firmware_utils_version": "6a87eaf434cb89d4eba0b811a4b5d158fd9c519f",
-  "epoch": "1792273538"
+  "firmware_utils_version": "97cc2ff9c306630cbb45772c7faa4c01ea4bee18",
+  "epoch": "1797698925"
 }

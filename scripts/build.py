@@ -9,6 +9,18 @@ assert (tree/'.config').is_file() and (tree/'target/linux/ramips/dts/mt7621_tpli
 print('Prepared pinned UPSTREAM source/configuration found; review host requirements in docs/BUILD.md')
 if not args.preflight_only:
  env=dict(os.environ,SOURCE_DATE_EPOCH=lock['epoch'],TZ='UTC',LC_ALL='C')
- for cmd in [['./scripts/feeds','update','-i'],['./scripts/feeds','install','-a'],['make','defconfig'],['make',f'-j{args.jobs}','V=s']]:subprocess.run(cmd,cwd=tree,env=env,check=True)
- for p in (tree/'bin/targets/ramips/mt7621').glob('*tplink_mr500-v1-eu*.bin'):
+ seed = (tree/'.config').read_bytes()
+ for cmd in [['./scripts/feeds','update','-i'],['./scripts/feeds','install','-a']]:
+  subprocess.run(cmd,cwd=tree,env=env,check=True)
+ # Feed indexing can resolve .config before the LuCI packages are visible.
+ (tree/'.config').write_bytes(seed)
+ subprocess.run(['make','defconfig'],cwd=tree,env=env,check=True)
+ resolved = set((tree/'.config').read_text().splitlines())
+ for profile in ['upstream', *['optional/' + name for name in restored['profiles']]]:
+  for line in (D/'profiles'/profile/'seed.config').read_text().splitlines():
+   if line.startswith('CONFIG_') and line not in resolved:
+    raise SystemExit('Missing configuration: ' + line)
+ subprocess.run(['make',f'-j{args.jobs}','V=s'],cwd=tree,env=env,check=True)
+ for suffix in ['initramfs-kernel','squashfs-factory','squashfs-sysupgrade']:
+  p, = (tree/'bin/targets/ramips/mt7621').glob(f'*tplink_mr500-v1-eu-{suffix}.bin')
   subprocess.run(['python3',str(D/'scripts/validate_image.py'),str(p),'--unsquashfs',str(tree/'staging_dir/host/bin/unsquashfs4')],check=True)
