@@ -10,7 +10,9 @@ case "$1" in
 esac
 
 exec 9>/var/run/mr500-at.lock
-flock -n 9 || exit 1
+up=$(ubus call network.interface.wwan0 status | jsonfilter -e '@.up')
+# Offline needs no modem access, and retrying NCM setups hold the lock almost continuously.
+[ "$1" = sample ] && [ "$up" != true ] || flock -n 9 || exit 1
 device=$(uci -q get network.wwan0.device)
 ready() {
 	[ "$(uci -q get network.wwan0.proto)" = ncm ] &&
@@ -51,14 +53,14 @@ if [ "$1" = bands ]; then
 fi
 
 set -- offline - - - - -
-if [ "$(ubus call network.interface.wwan0 status | jsonfilter -e '@.up')" = true ]; then
+if [ "$up" = true ]; then
 	set -- unknown - - - - -
 	if ready && raw=$(at 'AT+GTCCINFO?;+GTCAINFO?') &&
 	   fields=$(printf '%s\n' "$raw" | awk -f /usr/share/mr500/lte.awk); then
 		set -- $fields
 	fi
 fi
-echo "$(date +%s) $*" > "$cache.new" && mv "$cache.new" "$cache" || exit 1
+echo "$(date +%s) $*" > "$cache.$$" && mv "$cache.$$" "$cache" || exit 1
 overrides=$(uci -q show system)
 led() {
 	path=/sys/class/leds/white:$1

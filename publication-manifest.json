@@ -17,8 +17,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "af63d23dc1acde3559343d4801ca2b66016b0d9fdbc73aec59a0b52d5e4e445f",
-      "bytes": 2871,
+      "sha256": "0f247bd08339569e98d83bafc51be5f8fa1e8d988df5e00103be0d75fa731244",
+      "bytes": 3200,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "aa2590c30f8bb31d49256adbe5c4f62db303b6e1a9437dcf0f94b9d60236be64",
-      "bytes": 6417,
+      "sha256": "ce6075fd4d7ed03781077ee92a69cc6135dc65b27271fae882aa932bdbd82d49",
+      "bytes": 6769,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -128,8 +128,8 @@
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "sha256": "3227ab6c31c9f7ed0d6c6601b82b1e6b809c0f5d42579f58e9cf1f38dab59c22",
-      "bytes": 8101,
+      "sha256": "1eca4048b701663d33708e31a6cf8950c1b87cabc1b387f66fa51108a77d5aea",
+      "bytes": 9024,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -206,8 +206,8 @@
     },
     {
       "path": "profiles/optional/lte/files/usr/sbin/mr500-lte",
-      "sha256": "7f67260a4d5790ddf7068ad9fe0d59578611df07ef178ca4b64950635186e350",
-      "bytes": 2614,
+      "sha256": "112d26267bb8ceed47d21107de4271614df79f6b0552f63b0a0a17ff4b95b3e7",
+      "bytes": 2753,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -605,8 +605,8 @@
     },
     {
       "path": "scripts/test_lte.py",
-      "sha256": "0dcce7e12ed5125222453258435d2051bb66796569163e7bd366e705937c00e3",
-      "bytes": 3125,
+      "sha256": "ef015deceff2332a38b4637764ca1944119011fe04edf9ec32c3f42fdfbdc06a",
+      "bytes": 3768,
       "clearance": "Source candidate. Review required before publication."
     },
     {

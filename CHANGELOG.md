@@ -1,8 +1,10 @@
 # Release notes
 
-## Local Watchcat fix for ENHANCED
+## Local LTE recovery and status fixes for ENHANCED
 
-Watchcat resolved @wwan0 once at startup. If the modem attached later, probes followed the default route and a working Ethernet WAN could hide an LTE outage. ENHANCED now restarts a running Watchcat when wwan0 comes up. Tested with stubs, not on hardware. Archived images do not contain this fix.
+Watchcat resolved @wwan0 once at startup. If the modem attached later, probes followed the default route and a working Ethernet WAN could hide an LTE outage. ENHANCED now restarts a running Watchcat when wwan0 comes up. The router log showed the failed resolution on 2026-12-23. The fix itself was tested with stubs only.
+
+Without a SIM the retrying NCM setup held the AT lock almost continuously, so the sampler never wrote the offline state. A lost connection could therefore leave old status and LEDs in place. The sampler now publishes offline without the lock. Archived images do not contain either fix.
 
 ## Local MT7663E update for OpenWrt 25.12.7
 

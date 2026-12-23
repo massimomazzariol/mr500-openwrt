@@ -78,3 +78,16 @@ The existing STA configuration and AP were unchanged. All APKs passed local sign
 | Regulatory flags | IT / DFS-ETSI | PASS for flags | Radar requirement retained at 5540 MHz. No active radar or CAC test. |
 | MT7663 hwmon | 56-61 °C | PASS for native readings | 56-58 °C across r5 boots. No new htop UI test. |
 | Package persistence | Signed downgrade restored exact module | PASS | r5 verified after both reboots. Firmware 7663mp1827 unchanged. |
+
+## 2026-12-23 · ENHANCED 25.12.7 RC1 with r5 · no SIM
+
+Read-only SSH session about six minutes after boot. The two LTE scripts below are the RC1 versions, without the later fixes.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| 2.4 GHz AP plus STA | PARTIAL | Both interfaces up on channel 8 at 40 MHz. The default route used the STA and 3/3 external pings passed. AP client traffic was not checked. |
+| 5 GHz AP on r5 | PARTIAL | AP up on channel 36 at 80 MHz. Client association was not checked. |
+| FG621-EA without SIM | PARTIAL | Four ttyUSB ports present. AT+GTRNDIS=1,1 failed and netifd retried about every 13 seconds. |
+| LTE status without SIM | FAIL | The cache file was missing because NCM setup held the AT lock. |
+| Watchcat device | FAIL | Log reported that @wwan0 could not be resolved for pinging. |
+| Memory and overlay | PASS for one sample | 40040 KiB available, 5836 KiB overlay free. |

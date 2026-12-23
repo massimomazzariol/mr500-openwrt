@@ -3,6 +3,7 @@
 """Exercise FG621 parsing, AT serialization and band validation without a modem."""
 from pathlib import Path
 import fcntl
+import os
 import subprocess
 import tempfile
 
@@ -35,12 +36,21 @@ at() {
 }
 ''' + source[source.index('readbands()'):]
     (root/'test').write_text(source)
+    for name, body in [('ubus', 'cat "$STATE"'), ('jsonfilter', 'cat'), ('uci', 'exit 1')]:
+        (root/name).write_text(f'#!/bin/sh\n{body}\n')
+        (root/name).chmod(0o755)
+    env = dict(os.environ, PATH=d + ':' + os.environ['PATH'], STATE=d + '/up')
     (root/'bands').write_text('10,3,2,0')
     def bands(*args):
-        return subprocess.run(['sh', 'test', 'bands', *args], cwd=d, capture_output=True, text=True)
+        return subprocess.run(['sh', 'test', 'bands', *args], cwd=d, env=env, capture_output=True, text=True)
     with (root/'mr500-at.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         assert bands('3').returncode == 1
+        for up, code in [('true', 1), ('false', 0)]:
+            (root/'up').write_text(up)
+            result = subprocess.run(['sh', 'test', 'sample'], cwd=d, env=env)
+            assert result.returncode == code and (root/'mr500-lte').exists() == (not code), up
+        assert (root/'mr500-lte').read_text().split()[1:] == ['offline'] + ['-'] * 5
     assert bands('3', 'invalid').returncode == 2 and not (root/'calls').exists()
     assert bands('3', '20').returncode == 0
     assert bands().stdout == '3\n20\n'
@@ -59,4 +69,4 @@ for iface, action, running, expected in [
         subprocess.run(['sh', '-c', hook.replace('/etc/init.d/watchcat', str(stub)).replace('/usr/sbin/mr500-lte', 'true')],
                        env={'PATH': '/usr/bin:/bin', 'INTERFACE': iface, 'ACTION': action})
         assert Path(d, 'calls').read_text().split() == expected, (iface, action, running)
-print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind')
+print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state')
