@@ -1,0 +1,11 @@
+diff --git a/package/kernel/mt76/Makefile b/package/kernel/mt76/Makefile
+--- a/package/kernel/mt76/Makefile
++++ b/package/kernel/mt76/Makefile
+@@ -165,6 +165,7 @@
+ define KernelPackage/mt7615-common
+   $(KernelPackage/mt76-default)
++  VERSION:=$(LINUX_VERSION).$(PKG_VERSION)-r5
+   TITLE:=MediaTek MT7615 wireless driver common code
+   HIDDEN:=1
+   DEPENDS+=@PCI_SUPPORT +kmod-mt76-core +kmod-mt76-connac +kmod-hwmon-core
+   FILES:= $(PKG_BUILD_DIR)/mt7615/mt7615-common.ko

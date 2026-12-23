@@ -1,5 +1,7 @@
 # Prepare and build UPSTREAM
 
+Both UPSTREAM and ENHANCED include the hash-checked MT7663 temperature and VHT width patches in `profiles/upstream`. The separate package recipe patch increments only `kmod-mt7615-common` to r5. For this release, check the image manifest for `kmod-mt7615-common - 6.12.122.2026.03.19~39c960c3-r5`. Other mt76 packages stay at r4.
+
 The source base is OpenWrt v25.12.7. `sources.lock.json` pins the OpenWrt commit, the feed commits, the relayd and firmware-utils versions and `SOURCE_DATE_EPOCH` (the release `version.date`).
 
 ```sh

@@ -61,3 +61,20 @@ Evidence comes from the operator's physical trial with the [verified pair](../re
 | Live 25.12.6 preflight | NOT TESTED | Verify wired access, board name, release, compatibility 2.0, flash map, available RAM and overlay. Save a private configuration backup before staging an image. |
 | UPSTREAM 25.12.7 RC1 | NOT TESTED | Verify the copied sysupgrade digest and run the live validation described in the [upgrade review](../releases/25.12.7-rc1/REVIEW.md). Stop on disagreement. Check cold boot, retained settings and MT7663 readings after the separate upgrade step. |
 | ENHANCED 25.12.7 RC1 | NOT TESTED | Record UPSTREAM results first. Repeat validation against the running system before installation. Check LTE, LED, AT contention and recovery separately. |
+
+## 2026-12-21 · ENHANCED 25.12.7 MT7663E width test
+
+The existing STA configuration and AP were unchanged. All APKs passed local signature verification on the router. Both r5 boots used the same module. Results below distinguish association from WPA2 authorization.
+
+| Check | Stock r4 | Test r5 | Evidence and limits |
+|---|---|---|---|
+| Channel and open-system authentication | FAIL on both r4 runs | PASS on both r5 boots | Channel 108. r4 used 160 MHz centered at 5570 MHz. r5 used 80 MHz centered at 5530 MHz. Both peers advertised 106/114. |
+| Association | FAIL | PASS | r4 rollback reproduced 4 timeouts in 12 sends. r5 associated with both peers on each boot. |
+| WPA2 authorization | Blocked before association | PASS | The operator confirmed an incorrect STA password caused the subsequent reason 15 failures. After manual correction on the same r5 installation, the supplicant completed pairwise and group CCMP negotiation and the port was authorized. |
+| DHCP, DNS and Internet | Blocked | PASS | wwan obtained a 7200-second lease. The only IPv4 default route used phy1-sta0. Gateway, external IP, DNS and hostname connectivity passed. |
+| Stability | Blocked | PASS for short test | At 733 seconds connected, both five-minute probes passed (122/122). Zero failed TX and beacon loss, with retries recorded. Observed up to 866.7 Mbps TX and 702 Mbps RX at VHT80 NSS 2. Extended load and deliberate reconnects remain untested. |
+| AP only | Prior WPA2, WPA3-SAE H2E and VHT80 2x2 operation reported | NOT TESTED | Only STA configured. Repeat AP tests on a permitted channel with an authorized client. |
+| AP plus STA | STA failed | NOT TESTED | One channel, matching beacon interval and no advertised radar detection widths on this PHY. No DFS AP started. |
+| Regulatory flags | IT / DFS-ETSI | PASS for flags | Radar requirement retained at 5540 MHz. No active radar or CAC test. |
+| MT7663 hwmon | 56-61 °C | PASS for native readings | 56-58 °C across r5 boots. No new htop UI test. |
+| Package persistence | Signed downgrade restored exact module | PASS | r5 verified after both reboots. Firmware 7663mp1827 unchanged. |

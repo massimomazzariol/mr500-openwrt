@@ -17,8 +17,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2c8a50f824cc1017e9d445ae7e81fb384bf683c8423a7410a8ca576227cf27c5",
-      "bytes": 2108,
+      "sha256": "2c40e6b03dcaca750dc62dea5bf1070ced5246f3a895006acf3e6166e7c44ba6",
+      "bytes": 2537,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -98,8 +98,8 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "29cf509baf79d45794e56de37f2ca3f53fd64d6770b40abb395db8f7c88586dd",
-      "bytes": 5313,
+      "sha256": "0dda69a39e98119924feed3f03bcb2ad508265c1163c5ff3d47efe16af5de21e",
+      "bytes": 5644,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -128,8 +128,8 @@
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "sha256": "0a78532c3dff50030c03e59bdf45d4bb6d04f735c295b3983eb827365249d656",
-      "bytes": 5961,
+      "sha256": "3227ab6c31c9f7ed0d6c6601b82b1e6b809c0f5d42579f58e9cf1f38dab59c22",
+      "bytes": 8101,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -265,15 +265,27 @@
       "bytes": 133
     },
     {
+      "path": "patches/upstream/003-mt7615-common-release.patch",
+      "sha256": "2d23d4032eecdc3ee5f20d56e96cc7ced31c380c246a2e2bc0955d5956afe3fd",
+      "bytes": 474,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
       "path": "profiles/upstream/package-patches.json",
-      "sha256": "47f7eee150ed94f5c2f97fa9452d3e1d343be6b8491b35af37c3cfbe6075db57",
-      "bytes": 265,
+      "sha256": "21272edc73960769d7ed6cd2dc3f40e7ba3c618f2470250a5e914f6854c25eaa",
+      "bytes": 403,
       "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "profiles/upstream/patches/0301-mt7663-temperature.patch",
       "sha256": "bd8dc0efd89ca5417ab53114f2bd85576b443e806183856fb3d1326f1fb9f086",
       "bytes": 1655,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/upstream/patches/0302-mt7663e-vht80.patch",
+      "sha256": "c4d86b5cf4d2174c808d01246956894a699505860460f08ea8815502c07ab4b3",
+      "bytes": 604,
       "clearance": "Source candidate. Review required before publication."
     },
     {

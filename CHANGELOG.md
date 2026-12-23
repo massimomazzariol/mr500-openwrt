@@ -1,5 +1,9 @@
 # Release notes
 
+## Local MT7663E update for OpenWrt 25.12.7
+
+Both profiles now build kmod-mt7615-common r5. PCIe MT7663 no longer advertises 160 MHz or 80+80 MHz. Hardware testing confirmed VHT80 association with a 160 MHz AP and WPA2 connectivity after the station credential was corrected. The module was tested on ENHANCED. The rebuilt images have separate offline checks and have not been flashed. The archived RC1 images remain unchanged.
+
 ## MR500 port RC1 on stable OpenWrt v25.12.7 · 2026-12-21
 
 RC1 identifies the port only. [ENHANCED](releases/25.12.7-rc1/enhanced/validation.json) now ships as an independent initramfs, factory and sysupgrade set with 185 installed packages. The [profile guide](docs/ENHANCED.md) describes the LTE and recovery behavior. The [signed feed index and APK checksums](releases/25.12.7-rc1/enhanced/APK-SHA256SUMS) cover 15 packages including coordinated comgt-ncm.
