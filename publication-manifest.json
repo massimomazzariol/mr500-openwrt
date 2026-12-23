@@ -17,8 +17,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2c40e6b03dcaca750dc62dea5bf1070ced5246f3a895006acf3e6166e7c44ba6",
-      "bytes": 2537,
+      "sha256": "af63d23dc1acde3559343d4801ca2b66016b0d9fdbc73aec59a0b52d5e4e445f",
+      "bytes": 2871,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "eca36c9f9a6edabbca3e6b42c7a2eb1797e3b419920b0466592e19608d3fb2a0",
-      "bytes": 6290,
+      "sha256": "aa2590c30f8bb31d49256adbe5c4f62db303b6e1a9437dcf0f94b9d60236be64",
+      "bytes": 6417,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -194,8 +194,8 @@
     },
     {
       "path": "profiles/optional/lte/files/etc/hotplug.d/iface/10-tplink-mr500-4g-led",
-      "sha256": "b7e6bd1c34a7f0891bf9c1834658c1e31a29a809928b2eadcc28eefc513e6a58",
-      "bytes": 170,
+      "sha256": "86203303a915ea3246fc48ebe4d283730f4ee15547cf86deeaa80a1ca604a1c9",
+      "bytes": 345,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -605,8 +605,8 @@
     },
     {
       "path": "scripts/test_lte.py",
-      "sha256": "35c2f993f111c05532bf56bdc35fadeebd2278cc0aee1e96383f5fcab67e2cff",
-      "bytes": 2300,
+      "sha256": "0dcce7e12ed5125222453258435d2051bb66796569163e7bd366e705937c00e3",
+      "bytes": 3125,
       "clearance": "Source candidate. Review required before publication."
     },
     {

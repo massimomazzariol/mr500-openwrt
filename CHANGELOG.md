@@ -1,5 +1,9 @@
 # Release notes
 
+## Local Watchcat fix for ENHANCED
+
+Watchcat resolved @wwan0 once at startup. If the modem attached later, probes followed the default route and a working Ethernet WAN could hide an LTE outage. ENHANCED now restarts a running Watchcat when wwan0 comes up. Tested with stubs, not on hardware. Archived images do not contain this fix.
+
 ## Local MT7663E update for OpenWrt 25.12.7
 
 Both profiles now build kmod-mt7615-common r5. PCIe MT7663 no longer advertises 160 MHz or 80+80 MHz. Hardware testing confirmed VHT80 association with a 160 MHz AP and WPA2 connectivity after the station credential was corrected. The module was tested on ENHANCED. The rebuilt images have separate offline checks and have not been flashed. The archived RC1 images remain unchanged.

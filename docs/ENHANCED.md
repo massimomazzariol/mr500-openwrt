@@ -34,7 +34,7 @@ The first command reads the current selection. The second requests B3 and B20 an
 
 ## Recovery and diagnostics
 
-Watchcat uses restart_iface on @wwan0. The sample configuration sends IPv4 ICMP probes to 1.1.1.1 and 9.9.9.9 every minute with a 15-minute failure window and timer reset. No router reboot is configured. Change or disable probes in LuCI Services > Watchcat if the operator blocks ICMP, IPv6 alone is available or probing external hosts is unsuitable. Check the resolved device after startup. Watchcat can fall back to default routing if the logical interface has no device when initialized. Verify recovery with the Ethernet WAN disconnected.
+Watchcat uses restart_iface on @wwan0. The sample configuration sends IPv4 ICMP probes to 1.1.1.1 and 9.9.9.9 every minute with a 15-minute failure window and timer reset. No router reboot is configured. Change or disable probes in LuCI Services > Watchcat if the operator blocks ICMP, IPv6 alone is available or probing external hosts is unsuitable. Watchcat resolves the device only when it starts and falls back to default routing if wwan0 is not up yet. The interface hotplug script therefore restarts a running Watchcat on each wwan0 ifup, which also starts a new failure window. This was tested with stubs only. Verify recovery with the Ethernet WAN disconnected.
 
 Use htop for OS-reported meters and iperf3 for controlled throughput tests. No throughput server is enabled by this profile. The relayd patches target directed host-expiry ARP and unicast DHCP replies to chaddr. Configure a relay bridge explicitly when needed. Neither patch changes odhcpd.
 

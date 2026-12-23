@@ -46,4 +46,17 @@ at() {
     assert bands().stdout == '3\n20\n'
     assert bands('auto').returncode == 0 and bands().stdout == 'auto\n'
     assert (root/'calls').read_text().splitlines() == ['AT+GTACT=10,3,2,103,120', 'AT+GTACT=10,3,2,0']
-print('PASS: LTE parser, lock contention, band selection and reset')
+
+hook = (files / 'etc/hotplug.d/iface/10-tplink-mr500-4g-led').read_text()
+for iface, action, running, expected in [
+    ('wwan0', 'ifup', 0, ['running', 'restart']), ('wwan0', 'ifup', 1, ['running']),
+    ('wwan0', 'ifdown', 0, []), ('lan', 'ifup', 0, [])]:
+    with tempfile.TemporaryDirectory() as d:
+        stub = Path(d, 'watchcat')
+        stub.write_text(f'#!/bin/sh\necho "$1" >> {d}/calls\n[ "$1" != running ] || exit {running}\n')
+        stub.chmod(0o755)
+        Path(d, 'calls').touch()
+        subprocess.run(['sh', '-c', hook.replace('/etc/init.d/watchcat', str(stub)).replace('/usr/sbin/mr500-lte', 'true')],
+                       env={'PATH': '/usr/bin:/bin', 'INTERFACE': iface, 'ACTION': action})
+        assert Path(d, 'calls').read_text().split() == expected, (iface, action, running)
+print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind')

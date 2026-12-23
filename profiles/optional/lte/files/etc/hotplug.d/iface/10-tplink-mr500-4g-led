@@ -4,3 +4,7 @@
 case "$ACTION" in
 	ifup|ifdown) /usr/sbin/mr500-lte sample >/dev/null 2>&1 & ;;
 esac
+# Watchcat resolves @wwan0 only when it starts, so rebind it to the new device.
+if [ "$ACTION" = ifup ] && /etc/init.d/watchcat running; then
+	/etc/init.d/watchcat restart
+fi
