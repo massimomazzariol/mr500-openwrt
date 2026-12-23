@@ -23,7 +23,7 @@ for raw, expected in [
 
 with tempfile.TemporaryDirectory() as d:
     root = Path(d)
-    source = script.replace('/var/run/', d + '/').replace('$(cat /tmp/sysinfo/board_name)', 'tplink,mr500-v1-eu')
+    source = script.replace('/var/run/', d + '/').replace('/sys/class/leds/', d + '/leds/').replace('$(cat /tmp/sysinfo/board_name)', 'tplink,mr500-v1-eu')
     source = source.replace('device=$(uci -q get network.wwan0.device)', 'device=stub')
     source = source[:source.index('ready()')] + '''
 ready() { return 0; }
@@ -51,6 +51,20 @@ at() {
             result = subprocess.run(['sh', 'test', 'sample'], cwd=d, env=env)
             assert result.returncode == code and (root/'mr500-lte').exists() == (not code), up
         assert (root/'mr500-lte').read_text().split()[1:] == ['offline'] + ['-'] * 5
+        (root/'mr500-lte').write_text('previous')
+        (root/'up').write_text('')
+        assert subprocess.run(['sh', 'test', 'sample'], cwd=d, env=env).returncode == 1
+        assert (root/'mr500-lte').read_text() == 'previous'
+        (root/'up').write_text('false')
+        with (root/'mr500-lte.lock').open('w') as sampling:
+            fcntl.flock(sampling, fcntl.LOCK_EX)
+            waiting = subprocess.Popen(['sh', 'test', 'sample'], cwd=d, env=env)
+            try:
+                waiting.wait(timeout=0.5)
+                raise AssertionError('sample ignored a running one')
+            except subprocess.TimeoutExpired:
+                assert (root/'mr500-lte').read_text() == 'previous'
+        assert waiting.wait(timeout=5) == 0 and 'offline' in (root/'mr500-lte').read_text()
     assert bands('3', 'invalid').returncode == 2 and not (root/'calls').exists()
     assert bands('3', '20').returncode == 0
     assert bands().stdout == '3\n20\n'

@@ -9,10 +9,19 @@ case "$1" in
 	*) echo "Usage: mr500-lte status | sample | bands [auto | BAND ...]" >&2; exit 2 ;;
 esac
 
+if [ "$1" = sample ]; then
+	# Publish samples in order, so an older one cannot replace a newer state.
+	exec 8>/var/run/mr500-lte.lock
+	flock 8 || exit 1
+fi
 exec 9>/var/run/mr500-at.lock
 up=$(ubus call network.interface.wwan0 status | jsonfilter -e '@.up')
 # Offline needs no modem access, and retrying NCM setups hold the lock almost continuously.
-[ "$1" = sample ] && [ "$up" != true ] || flock -n 9 || exit 1
+case "$1:$up" in
+	sample:false) ;;
+	sample:true|bands:*) flock -n 9 || exit 1 ;;
+	*) exit 1 ;;
+esac
 device=$(uci -q get network.wwan0.device)
 ready() {
 	[ "$(uci -q get network.wwan0.proto)" = ncm ] &&
@@ -60,7 +69,7 @@ if [ "$up" = true ]; then
 		set -- $fields
 	fi
 fi
-echo "$(date +%s) $*" > "$cache.$$" && mv "$cache.$$" "$cache" || exit 1
+echo "$(date +%s) $*" > "$cache.new" && mv "$cache.new" "$cache" || exit 1
 overrides=$(uci -q show system)
 led() {
 	path=/sys/class/leds/white:$1
