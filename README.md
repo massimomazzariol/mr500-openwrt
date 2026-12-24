@@ -30,7 +30,7 @@ The complete ENHANCED build combines these components with the LTE overlay. See 
 
 | Profile | Adds |
 |---|---|
-| `relayd-fixes` | `relayd` and its LuCI protocol `luci-proto-relay` ("Relay bridge"), with two package patches for Wi-Fi client relay bridges: directed ARP host-expiry probes ([openwrt/relayd#2](https://github.com/openwrt/relayd/pull/2)) and DHCP replies unicast to the client `chaddr` ([openwrt/relayd#1](https://github.com/openwrt/relayd/pull/1)). See [openwrt/openwrt#24446](https://github.com/openwrt/openwrt/issues/24446) |
+| `relayd-fixes` | `relayd` and its LuCI protocol `luci-proto-relay` ("Relay bridge"), with two package patches for Wi-Fi client relay bridges: directed ARP host-expiry probes ([openwrt/relayd#2](https://github.com/openwrt/relayd/pull/2)) and DHCP replies unicast to the client `chaddr` ([openwrt/relayd#1](https://github.com/openwrt/relayd/pull/1)), and an init script option that keeps the local address in step with a DHCP uplink. See [openwrt/openwrt#24446](https://github.com/openwrt/openwrt/issues/24446) |
 | `htop-sensors` | Installed htop 3.5.3 with libsensors and direct hwmon fallback |
 | `diagnostics` | Watchcat, LuCI configuration and iperf3 |
 

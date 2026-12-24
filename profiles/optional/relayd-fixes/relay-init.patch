@@ -1,0 +1,17 @@
+--- a/package/network/services/relayd/files/relay.init
++++ b/package/network/services/relayd/files/relay.init
+@@ -67,6 +67,14 @@
+ 	done
+ 	local ipaddr
+ 	config_get ipaddr "$cfg" ipaddr
++	# Follow the current address of a network, e.g. a DHCP client uplink
++	local ipaddr_network
++	config_get ipaddr_network "$cfg" ipaddr_network
++	if [ -n "$ipaddr_network" ]; then
++		. /lib/functions/network.sh
++		network_flush_cache
++		network_get_ipaddr ipaddr "$ipaddr_network" || ipaddr=
++	fi
+ 	[ -n "$ipaddr" ] && procd_append_param command -L "$ipaddr"
+ 
+ 	local gateway

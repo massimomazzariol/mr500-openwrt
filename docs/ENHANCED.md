@@ -4,7 +4,7 @@ Use the [matching image set](../releases/25.12.7-rc1/README.md). All functions b
 
 ## Standalone router and Wi-Fi repeater
 
-A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. Existing values for either option are kept. Neither default has been tested with a live LTE session.
+A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network. The LTE metric has not been tested with a live session.
 
 For a repeater, join the upstream Wi-Fi in *Network > Wireless > Scan*, name the new network `wwan` and assign it to the `lan` firewall zone. The LAN address must be in a different subnet from the upstream network. Then use a wired connection and run:
 
@@ -13,6 +13,8 @@ uci set network.repeater=interface
 uci set network.repeater.proto='relay'
 uci add_list network.repeater.network='lan'
 uci add_list network.repeater.network='wwan'
+uci set network.repeater.ipaddr_network='wwan'
+uci add_list umdns.@umdns[0].network='wwan'
 uci add_list firewall.@zone[0].network='repeater'
 uci set dhcp.lan.ignore='1'
 uci set network.wwan0.auto='0'
@@ -21,7 +23,7 @@ service watchcat disable
 reboot
 ```
 
-Check first that `firewall.@zone[0]` is the `lan` zone. Clients then receive addresses and usually DNS from the upstream router, so the local DNS cache does not affect them. The last three changes stop the second DHCP server, the LTE connection attempts and the LTE recovery. This bridge relays IPv4 only. To manage the router afterwards, use the address it receives from the upstream network or a static address in the LAN subnet.
+Check first that `firewall.@zone[0]` is the `lan` zone. Clients then receive addresses and usually DNS from the upstream router, so the local DNS cache does not affect them. `ipaddr_network` is a local addition to the relayd init script: it passes the current address of `wwan` to relayd, so LAN clients can reach the router at that address. The changes to `dhcp.lan`, `wwan0` and Watchcat stop the second DHCP server, the LTE connection attempts and the LTE recovery. This bridge relays IPv4 only. To manage the router afterwards, use `mr500v1.local`, the address it receives from the upstream network or a static address in the LAN subnet.
 
 Flow offload stays disabled in both cases until measurements show a gain. Do not combine it with SQM.
 

@@ -54,6 +54,11 @@ def install_package_patches(tree, profile):
         if (target / row['file']).exists():
             raise SystemExit(f'{profile.name}: package patch already present: {row["file"]}')
         shutil.copyfile(source, target / row['file'])
+    if 'tree_patch' in manifest:
+        source = profile / manifest['tree_patch']['file']
+        if digest(source) != manifest['tree_patch']['sha256']:
+            raise SystemExit(f'{profile.name}: patch hash mismatch: {source.name}')
+        git('apply', str(source), cwd=tree)
 
 
 def main():

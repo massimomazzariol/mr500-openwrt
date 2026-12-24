@@ -2,7 +2,7 @@
 
 ## Local first-boot defaults for ENHANCED
 
-LTE now has route metric 20, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. dnsmasq answers from expired cache entries while refreshing them. Values already configured are kept. The [profile guide](docs/ENHANCED.md) describes the standalone and repeater setups. Failover has not been tested with a live LTE session. Archived images do not contain these defaults.
+LTE now has route metric 20, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. dnsmasq answers from expired cache entries while refreshing them. The default host name is mr500v1 and umdns answers for mr500v1.local. Values already configured are kept. relayd accepts ipaddr_network, so the router stays reachable at its upstream address in repeater mode. The [profile guide](docs/ENHANCED.md) describes the standalone and repeater setups. Failover has not been tested with a live LTE session. Archived images do not contain these defaults.
 
 ## Local LTE recovery and status fixes for ENHANCED
 

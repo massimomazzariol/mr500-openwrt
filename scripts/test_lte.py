@@ -85,11 +85,13 @@ for iface, action, running, expected in [
         assert Path(d, 'calls').read_text().split() == expected, (iface, action, running)
 defaults = (files / 'etc/uci-defaults/95-mr500-status').read_text()
 metric, dns = "set network.wwan0.metric=20", "set dhcp.@dnsmasq[0].extraconftext=use-stale-cache"
-clean = {'network.wwan0.proto': 'ncm', 'dhcp.@dnsmasq[0]': 'dnsmasq'}
+name = "set system.@system[0].hostname=mr500v1"
+clean = {'network.wwan0.proto': 'ncm', 'dhcp.@dnsmasq[0]': 'dnsmasq', 'system.@system[0].hostname': 'OpenWrt'}
 for config, expected in [
-    (clean, [metric, dns]),
-    (clean | {'network.wwan0.metric': '5', 'dhcp.@dnsmasq[0].extraconftext': 'custom'}, []),
-    (clean | {'network.wwan0.proto': 'dhcp'}, [dns]), ({}, [])]:
+    (clean, [metric, dns, name]),
+    (clean | {'network.wwan0.metric': '5', 'dhcp.@dnsmasq[0].extraconftext': 'custom',
+              'system.@system[0].hostname': 'custom'}, []),
+    (clean | {'network.wwan0.proto': 'dhcp'}, [dns, name]), ({}, [])]:
     with tempfile.TemporaryDirectory() as d:
         for key, value in config.items():
             Path(d, key).write_text(value)

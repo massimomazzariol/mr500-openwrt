@@ -4,6 +4,7 @@
 import json
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -42,6 +43,9 @@ class PackagePatches(unittest.TestCase):
         recipe = tmp / manifest['package']
         recipe.mkdir(parents=True)
         (recipe / 'Makefile').write_text(f'PKG_SOURCE_VERSION:={version}\n')
+        (recipe / 'files').mkdir()
+        hunk = (PROFILE / 'relay-init.patch').read_text().splitlines()[3:]
+        (recipe / 'files/relay.init').write_text(''.join(x[1:] + '\n' for x in hunk if x[0] == ' '))
         return tmp, recipe, manifest
 
     def test_installs_hash_checked_patches(self):
@@ -49,6 +53,23 @@ class PackagePatches(unittest.TestCase):
         ps.install_package_patches(tmp, PROFILE)
         for row in manifest['patches']:
             self.assertEqual(ps.digest(recipe / 'patches' / row['file']), row['sha256'])
+        self.assertIn('ipaddr_network', (recipe / 'files/relay.init').read_text())
+
+    def test_relay_address_follows_network(self):
+        added = [x[1:] for x in (PROFILE / 'relay-init.patch').read_text().splitlines()[2:] if x.startswith('+')]
+        body = '\n'.join(added).replace('. /lib/functions/network.sh', ':')
+        stubs = """config_get() { eval "$1=\\$NETWORK"; }
+network_flush_cache() { :; }
+network_get_ipaddr() { [ "$2" = wwan ] && [ -n "$CURRENT" ] && eval "$1=\\$CURRENT"; }
+start() { local cfg=relay ipaddr="$STATIC"
+"""
+        for static, network, current, expected in [
+                ('', '', '', ''), ('192.0.2.1', '', '192.0.2.9', '192.0.2.1'),
+                ('', 'wwan', '192.0.2.9', '192.0.2.9'), ('192.0.2.1', 'wwan', '192.0.2.9', '192.0.2.9'),
+                ('192.0.2.1', 'wwan', '', '')]:
+            result = subprocess.run(['sh', '-c', stubs + body + '\necho "$ipaddr"; }\nstart'], text=True, check=True,
+                                    capture_output=True, env={'STATIC': static, 'NETWORK': network, 'CURRENT': current})
+            self.assertEqual(result.stdout.strip(), expected)
 
     def test_refuses_other_package_version(self):
         tmp, _, _ = self.tree('0000000000000000000000000000000000000000')

@@ -13,4 +13,8 @@ uci -q get dhcp.@dnsmasq[0] >/dev/null &&
 	[ -z "$(uci -q get dhcp.@dnsmasq[0].extraconftext)" ] &&
 	uci set dhcp.@dnsmasq[0].extraconftext='use-stale-cache'
 
+# umdns announces this name as mr500v1.local.
+[ "$(uci -q get system.@system[0].hostname)" = OpenWrt ] &&
+	uci set system.@system[0].hostname='mr500v1'
+
 exit 0

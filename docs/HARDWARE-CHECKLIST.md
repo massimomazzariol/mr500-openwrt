@@ -91,3 +91,18 @@ Read-only SSH session about six minutes after boot. The two LTE scripts below ar
 | LTE status without SIM | FAIL | The cache file was missing because NCM setup held the AT lock. |
 | Watchcat device | FAIL | Log reported that @wwan0 could not be resolved for pinging. |
 | Memory and overlay | PASS for one sample | 40040 KiB available, 5836 KiB overlay free. |
+
+## 2026-12-24 · ENHANCED 25.12.7 at 7dd20fc · repeater, no SIM
+
+Installed over SSH with settings kept and the operator present. The relayd init change and umdns were added to the running system by hand. They are part of the next build, which has not been flashed.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Sysupgrade with settings | PASS | Image validated on the router first. Back online in about two minutes with r5 and both LTE scripts from ROM. |
+| First-boot defaults | PASS | Route metric 20 on wwan0 and use-stale-cache active. Applied to a kept configuration, not a clean one. |
+| 2.4 GHz AP plus STA | PASS for short test | External ping 5/5 and DNS worked. No failed TX or beacon loss at 60 seconds. |
+| 5 GHz AP on r5 | PARTIAL | A client associated on channel 36 at 80 MHz. Throughput was not measured. |
+| relayd after an uplink bounce | PASS | DHCP returned after 13 seconds. relayd took the new address about three seconds later. The address itself did not change. |
+| Router name | PASS from one wired PC | mr500v1.local resolved and LuCI answered. LuCI also answered at the upstream address. Phones not tested. |
+| LTE status without SIM | PASS | The sample reported offline. |
+| Clean install, factory image, failover, offload, LEDs, long-term stability | NOT TESTED | Required before a release. |

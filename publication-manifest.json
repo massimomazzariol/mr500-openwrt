@@ -17,8 +17,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ca497c1ff65318aa15d6f14726f9891ced576e403fe77cb5c649e8f064ce123a",
-      "bytes": 3632,
+      "sha256": "5a0942407ba04766c0e0e8fa798a9f547bcffc805e092b94bc5e1c03ad5ee759",
+      "bytes": 3805,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "38d5d2b36fd5172a95606ec50deb5963f88fd13886b7c401c04ab544a33601a2",
-      "bytes": 5156,
+      "sha256": "e1e93346f8c0af6acc9744c9c53a34f6dc3fafc436d4646e2fd073ff438e9d87",
+      "bytes": 5239,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "101cf5fef30527b730aa76263c3d62ccadcdfd428fc12d8c6360bb84ad7dd605",
-      "bytes": 8593,
+      "sha256": "41ef72365d79da9f6da837bc560d71eb0984831f815031408a34cc27ecc28c70",
+      "bytes": 9019,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -128,8 +128,8 @@
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "sha256": "1eca4048b701663d33708e31a6cf8950c1b87cabc1b387f66fa51108a77d5aea",
-      "bytes": 9024,
+      "sha256": "891c525c6410ac630955502c25e50edd4b791c72419266ec59fb6590474d6f64",
+      "bytes": 10361,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -200,8 +200,8 @@
     },
     {
       "path": "profiles/optional/lte/files/etc/uci-defaults/95-mr500-status",
-      "sha256": "4686746e6f323bf50081e928a25f4ca09b1013c0f2970e9a62f53039499eed10",
-      "bytes": 619,
+      "sha256": "aae1d89a1490a80d87bc57122ec4eb6749e6176d96b4eb6276af92f189f0d791",
+      "bytes": 772,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -236,15 +236,15 @@
     },
     {
       "path": "profiles/optional/lte/seed.config",
-      "sha256": "99bfd8df56c856c19f49ae95c963a837f30ff4765c321405680523a3a49f62e6",
-      "bytes": 26,
+      "sha256": "4cc94f8d385c06c91c1d5feb07de791e3d64c52cd97127248289cf4cfbbd7cfd",
+      "bytes": 49,
       "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "profiles/optional/relayd-fixes/package-patches.json",
       "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "sha256": "fee0a33250623a6ff4c9b37d244fdc52efbc1f6a371ad14960ed7a796a9104cd",
-      "bytes": 898
+      "sha256": "eb97a4bcec680a08a5db02bd780c54cb3d21416fedd0c5c46510f73e70430aab",
+      "bytes": 1034
     },
     {
       "path": "profiles/optional/relayd-fixes/patches/100-directed-arp-host-expiry.patch",
@@ -257,6 +257,12 @@
       "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
       "sha256": "7cd81147bafbb2b0542a0987a27fa35fe4de4aaadbce2ea77cee15cbe2323281",
       "bytes": 1460
+    },
+    {
+      "path": "profiles/optional/relayd-fixes/relay-init.patch",
+      "sha256": "4c851f2ae8ce5be2c6e25debacfdbe3e9546efba9ae7d58653aa5e9dad737276",
+      "bytes": 562,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "profiles/optional/relayd-fixes/seed.config",
@@ -575,8 +581,8 @@
     },
     {
       "path": "scripts/archive_profile.py",
-      "sha256": "055fa2f21749c67060bf7cd1ddb8e6fea96e9ed8e0122af1d28c4bfbd7895d30",
-      "bytes": 3112,
+      "sha256": "8622a25afbf3e65fc76f0fba3b3ac5d4c7304b61051d3313283d365d17063bf5",
+      "bytes": 3120,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -593,8 +599,8 @@
     },
     {
       "path": "scripts/prepare_source.py",
-      "sha256": "2aa09c32bbeafe10f29fcb2ef51e137b9b96edf1299edde94a9b92657485c46d",
-      "bytes": 4890,
+      "sha256": "71fe8e65ae70236a4729a14b9dd929d6df85ec1931ea044353f31a3f2007e7e8",
+      "bytes": 5172,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -605,14 +611,14 @@
     },
     {
       "path": "scripts/test_lte.py",
-      "sha256": "860d5ebe5e2e2a7d9b8e052daec35972a235a9fd0e3df6bf5e0884f3a2f51fde",
-      "bytes": 5707,
+      "sha256": "4c76cf5528db098ddabed1263c41f61a8839ff388727be843c7bd8425bbfc7ab",
+      "bytes": 5862,
       "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "scripts/test_prepare_source.py",
-      "sha256": "ffac3cee5ab0390a4747d2ac0966ec84ae606341ca595c01a9cd2a2ecf53a61e",
-      "bytes": 3271,
+      "sha256": "b1f0e0557498acbc1984d9b6f32fad5f43d068f3cc5ca518fefe6df3f6896a5a",
+      "bytes": 4630,
       "clearance": "Source candidate. Review required before publication."
     },
     {

@@ -1,6 +1,10 @@
 {
   "package": "package/network/services/relayd",
   "source_version": "708a76faa7a1f2f62af83303efea0eb760d99c62",
+  "tree_patch": {
+    "file": "relay-init.patch",
+    "sha256": "4c851f2ae8ce5be2c6e25debacfdbe3e9546efba9ae7d58653aa5e9dad737276"
+  },
   "patches": [
     {
       "file": "100-directed-arp-host-expiry.patch",
