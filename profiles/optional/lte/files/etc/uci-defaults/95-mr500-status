@@ -2,3 +2,15 @@
 # SPDX-License-Identifier: GPL-2.0-only
 job='* * * * * /usr/sbin/mr500-lte sample'
 grep -Fqx "$job" /etc/crontabs/root 2>/dev/null || echo "$job" >> /etc/crontabs/root
+
+# Both uplinks default to metric 0. Prefer Ethernet WAN or a Wi-Fi client over LTE.
+[ "$(uci -q get network.wwan0.proto)" = ncm ] &&
+	[ -z "$(uci -q get network.wwan0.metric)" ] &&
+	uci set network.wwan0.metric='20'
+
+# Answer from expired DNS entries while refreshing them.
+uci -q get dhcp.@dnsmasq[0] >/dev/null &&
+	[ -z "$(uci -q get dhcp.@dnsmasq[0].extraconftext)" ] &&
+	uci set dhcp.@dnsmasq[0].extraconftext='use-stale-cache'
+
+exit 0

@@ -83,4 +83,22 @@ for iface, action, running, expected in [
         subprocess.run(['sh', '-c', hook.replace('/etc/init.d/watchcat', str(stub)).replace('/usr/sbin/mr500-lte', 'true')],
                        env={'PATH': '/usr/bin:/bin', 'INTERFACE': iface, 'ACTION': action})
         assert Path(d, 'calls').read_text().split() == expected, (iface, action, running)
-print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state')
+defaults = (files / 'etc/uci-defaults/95-mr500-status').read_text()
+metric, dns = "set network.wwan0.metric=20", "set dhcp.@dnsmasq[0].extraconftext=use-stale-cache"
+clean = {'network.wwan0.proto': 'ncm', 'dhcp.@dnsmasq[0]': 'dnsmasq'}
+for config, expected in [
+    (clean, [metric, dns]),
+    (clean | {'network.wwan0.metric': '5', 'dhcp.@dnsmasq[0].extraconftext': 'custom'}, []),
+    (clean | {'network.wwan0.proto': 'dhcp'}, [dns]), ({}, [])]:
+    with tempfile.TemporaryDirectory() as d:
+        for key, value in config.items():
+            Path(d, key).write_text(value)
+        stub = Path(d, 'uci')
+        stub.write_text(f'#!/bin/sh\n[ "$1" != -q ] || shift\n'
+                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac\n')
+        stub.chmod(0o755)
+        Path(d, 'calls').touch()
+        subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron')],
+                       env={'PATH': d + ':/usr/bin:/bin'}, check=True)
+        assert Path(d, 'calls').read_text().splitlines() == expected, config
+print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state, first-boot defaults')

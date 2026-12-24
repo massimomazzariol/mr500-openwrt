@@ -17,8 +17,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0f247bd08339569e98d83bafc51be5f8fa1e8d988df5e00103be0d75fa731244",
-      "bytes": 3200,
+      "sha256": "ca497c1ff65318aa15d6f14726f9891ced576e403fe77cb5c649e8f064ce123a",
+      "bytes": 3632,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "a4ecfb4a55d4741367b3cfc01ef4dd87ca73b374cee1296930d3f3a4c6cca426",
-      "bytes": 6892,
+      "sha256": "101cf5fef30527b730aa76263c3d62ccadcdfd428fc12d8c6360bb84ad7dd605",
+      "bytes": 8593,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -200,8 +200,8 @@
     },
     {
       "path": "profiles/optional/lte/files/etc/uci-defaults/95-mr500-status",
-      "sha256": "c8b2d1b7c3b5f1abc688aced406e5e29396875a05cd56e3cf9916430e43fc5f3",
-      "bytes": 178,
+      "sha256": "4686746e6f323bf50081e928a25f4ca09b1013c0f2970e9a62f53039499eed10",
+      "bytes": 619,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -605,8 +605,8 @@
     },
     {
       "path": "scripts/test_lte.py",
-      "sha256": "3dd6cdf0f9aa500580307c07983496f7163433dc91367415012011a66725bac1",
-      "bytes": 4607,
+      "sha256": "860d5ebe5e2e2a7d9b8e052daec35972a235a9fd0e3df6bf5e0884f3a2f51fde",
+      "bytes": 5707,
       "clearance": "Source candidate. Review required before publication."
     },
     {

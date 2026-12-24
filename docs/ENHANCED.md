@@ -2,6 +2,29 @@
 
 Use the [matching image set](../releases/25.12.7-rc1/README.md). All functions below are experimental. A clean configuration is assumed. Back up settings first. Retaining configuration can preserve an old Watchcat rule or an obsolete LED assignment. Check those before enabling LTE. The standalone feed contains packages, while the firmware also installs the integration files.
 
+## Standalone router and Wi-Fi repeater
+
+A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. Existing values for either option are kept. Neither default has been tested with a live LTE session.
+
+For a repeater, join the upstream Wi-Fi in *Network > Wireless > Scan*, name the new network `wwan` and assign it to the `lan` firewall zone. The LAN address must be in a different subnet from the upstream network. Then use a wired connection and run:
+
+```sh
+uci set network.repeater=interface
+uci set network.repeater.proto='relay'
+uci add_list network.repeater.network='lan'
+uci add_list network.repeater.network='wwan'
+uci add_list firewall.@zone[0].network='repeater'
+uci set dhcp.lan.ignore='1'
+uci set network.wwan0.auto='0'
+uci commit
+service watchcat disable
+reboot
+```
+
+Check first that `firewall.@zone[0]` is the `lan` zone. Clients then receive addresses and usually DNS from the upstream router, so the local DNS cache does not affect them. The last three changes stop the second DHCP server, the LTE connection attempts and the LTE recovery. This bridge relays IPv4 only. To manage the router afterwards, use the address it receives from the upstream network or a static address in the LAN subnet.
+
+Flow offload stays disabled in both cases until measurements show a gain. Do not combine it with SQM.
+
 ## LTE status
 
 netifd and comgt-ncm remain responsible for the data connection. The native Fibocom profile sets PDP context and mode. No ModemManager, 3ginfo-lite poller, modem initialization daemon or independent AT recovery loop runs. NCM setup and teardown acquire an exclusive flock. A busy sampler skips its turn, except that it publishes the offline state without the lock when wwan0 is down. The reader also checks the configured control device, protocol, USB identity 2cb7:0a05 and presence of the coordinated NCM script. A different USB mode or updated stock NCM script can disable sampling.
