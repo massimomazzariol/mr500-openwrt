@@ -3,7 +3,7 @@
 An independent, experimental port of official OpenWrt **25.12.7** (ramips/mt7621, Linux 6.12.122) to the TP-Link Archer MR500 V1 EU, a 4G+ router with a Fibocom FG621-EA modem. This is not an official OpenWrt or TP-Link project.
 
 > [!WARNING]
-> All tests ran on one unit. There is no published image yet. Installation needs a serial console and a private backup of the flash. Do not use the TP-Link web updater and do not force an upgrade. Read [installation and recovery](INSTALL.md) first.
+> All tests ran on one unit. No image of the version described here is published yet. The [October 2026 prerelease](https://github.com/massimomazzariol/mr500-openwrt/releases/tag/experimental-upstream-20261009) is older and was never tested on hardware. Installation needs a serial console and a private backup of the flash. Do not use the TP-Link web updater and do not force an upgrade. Read [installation and recovery](INSTALL.md) first.
 
 ## Two versions
 
