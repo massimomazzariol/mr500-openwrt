@@ -6,7 +6,7 @@
 [![OpenWrt 25.12.7](https://img.shields.io/badge/OpenWrt-25.12.7-00B5E2?logo=openwrt&logoColor=white)](https://github.com/openwrt/openwrt/tree/v25.12.7)
 [![Linux 6.12.122](https://img.shields.io/badge/Linux-6.12.122-333333?logo=linux&logoColor=white)](docs/BUILD.md)
 [![Target ramips/mt7621](https://img.shields.io/badge/target-ramips%2Fmt7621-555555)](docs/HARDWARE-AND-GEOMETRY.md)
-[![Tested on one router](https://img.shields.io/badge/tested%20on-1%20router-yellow)](docs/HARDWARE-CHECKLIST.md)
+[![Testers wanted](https://img.shields.io/badge/testers-wanted-008672?logo=github&logoColor=white)](https://github.com/massimomazzariol/mr500-openwrt/issues)
 [![License GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
 
 An independent, experimental port of official OpenWrt **25.12.7** (ramips/mt7621, Linux 6.12.122) to the TP-Link Archer MR500 V1 EU, a 4G+ router with a Fibocom FG621-EA modem. This is not an official OpenWrt or TP-Link project.
@@ -19,6 +19,10 @@ I own one Archer MR500 V1 EU and everything here was developed and tested on it.
 
 > [!WARNING]
 > A mistake can leave the router unusable. No image of the version described here is published yet. The [October 2026 prerelease](https://github.com/massimomazzariol/mr500-openwrt/releases/tag/experimental-upstream-20261009) is older and was never tested on hardware. Installation needs a serial console and a private backup of the flash. Do not use the TP-Link web updater and do not force an upgrade. Read [installation and recovery](INSTALL.md) first.
+
+![The open Archer MR500 V1 EU used for this project](docs/images/board.jpg)
+
+*The router used for all the tests, opened. The serial number is covered. I also replaced its thermal pads, so the temperatures reported here may differ from those of an untouched unit.*
 
 ## Two versions
 
@@ -94,7 +98,7 @@ Faults were reproduced before the fix where possible, then the same test was rep
 | Access point added while the radio is a Wi-Fi client | Never on air | 10 of 10 on the router, 18 of 18 in a virtual machine |
 | Continuous 5 GHz multicast | Stopped after about 3 minutes | One hour without a stall |
 | Joining a 5 GHz network that offers 160 MHz | Failed on both attempts | Joined on both boots, 122 of 122 pings |
-| MT7663 temperature | Zero | 54 to 61 °C |
+| MT7663 temperature | Zero | 54 to 61 °C, with replaced thermal pads |
 | Modem without a SIM | A restart every 12 seconds | One log line, no restarts |
 | LTE with a real SIM | - | Pings 20 of 20, 10 MB in 14 seconds with a weak signal |
 | LTE stall | - | Recovered without help, back 9 seconds after the restart |
@@ -128,7 +132,11 @@ flowchart LR
     D --> E[Restart without the serial cable]
 ```
 
-The first step writes nothing to the flash: the image runs from RAM. The backup matters because the flash holds the Wi-Fi calibration and addresses of your unit, which cannot be downloaded again. Later updates were installed over the network, with settings kept. Follow the full [installation and recovery notes](INSTALL.md).
+| Serial header J1 | Serial cable in use |
+|---|---|
+| <img src="docs/images/uart-pins.jpg" alt="Pins of the J1 serial header: TX, RX, GND and VCC, which stays open" width="480"> | <img src="docs/images/uart-connected.jpg" alt="Three wires on J1, with the fourth wire left unconnected" width="240"> |
+
+Loading the initramfs image writes nothing to the flash: the image runs from RAM. The backup matters because the flash holds the Wi-Fi calibration and addresses of your unit, which cannot be downloaded again. Later updates were installed over the network, with settings kept. Follow the full [installation and recovery notes](INSTALL.md).
 
 ## Setting up LTE
 

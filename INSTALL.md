@@ -20,7 +20,13 @@ Record the stock modem firmware revision (`AT+CGMR`) as well. Do not change the 
 
 ## RAM boot and upgrade
 
-Use 3.3 V UART at 115200 8N1 with a common ground. Leave the adapter power lead disconnected. At the U-Boot console load the matching initramfs kernel via TFTP into RAM and boot it. See [thezedt's board notes](https://github.com/thezedt/mr500v1-openwrt) for console and recovery context.
+Use 3.3 V UART at 115200 8N1 with a common ground. Leave the adapter power lead disconnected.
+
+![Pins of the J1 serial header](docs/images/uart-pins.jpg)
+
+The header is J1. Starting from the end marked with a small triangle, near R106, the pins are TX, RX, GND and VCC. Connect only the first three. If the console stays empty, swap TX and RX.
+
+At the U-Boot console load the matching initramfs kernel via TFTP into RAM and boot it. See [thezedt's board notes](https://github.com/thezedt/mr500v1-openwrt) for console and recovery context.
 
 Check the board ID, [partition boundaries](docs/HARDWARE-AND-GEOMETRY.md), calibration and wired management. Back up each partition independently before writing. Retain private hashes and verify the backups off-device. Test the matching sysupgrade file with `sysupgrade -T`. Stop on any warning, mismatched board, incompatible geometry or missing calibration. Do not force compatibility. In LuCI use the sysupgrade image without retaining foreign settings. Keep power connected through reboot. Verify the overlay and wired management again after a cold start.
 

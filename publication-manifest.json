@@ -23,8 +23,8 @@
     },
     {
       "path": "INSTALL.md",
-      "sha256": "8b0152a5e5d789708cfd6d401b981ced9578a9793cd318eafc8a4599095ccaa4",
-      "bytes": 2376,
+      "sha256": "2a9402bcf6dce1876c9050a40c96d7cc59e1bf39fecb0d4005b2dda9fd0a62c3",
+      "bytes": 2627,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "5ddfb92c5e1e6bf2c39784cf84f4a890c4981e3ab30c2c80bf36d536d8634856",
-      "bytes": 12390,
+      "sha256": "93c0c406bbfea7c95111ed58a1c8a75caaf247fae97a7baf96d237410443b4c0",
+      "bytes": 13042,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -136,6 +136,24 @@
       "path": "docs/images/banner.svg",
       "sha256": "6e4ba168a6d15ba49031c99463d81f7d2588ceb53cfa03383b79f1edd97b5a45",
       "bytes": 1615,
+      "clearance": "Original project graphic. Review required before publication."
+    },
+    {
+      "path": "docs/images/board.jpg",
+      "sha256": "e7a8bdf1d49e7ef2a331861b9ce777223b1d397497ab62866fa7bf120d340cde",
+      "bytes": 293196,
+      "clearance": "Original project graphic. Review required before publication."
+    },
+    {
+      "path": "docs/images/uart-connected.jpg",
+      "sha256": "8368bdd13531d2cfece2ef6fa30c9ddc48c545de1c31b7f5dc97bdfe51655167",
+      "bytes": 261140,
+      "clearance": "Original project graphic. Review required before publication."
+    },
+    {
+      "path": "docs/images/uart-pins.jpg",
+      "sha256": "7f73a5f79f80e3b9fbe0136cc9733a32e0eb549b05dfe00b666ea4aa2186b5f5",
+      "bytes": 208708,
       "clearance": "Original project graphic. Review required before publication."
     },
     {
