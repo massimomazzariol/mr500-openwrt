@@ -38,8 +38,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "bb85e0388225eb906d1737ce1055be6114509a4ce3fb8a1ee1a4b9f1936e2df8",
-      "bytes": 6660,
+      "sha256": "5ddfb92c5e1e6bf2c39784cf84f4a890c4981e3ab30c2c80bf36d536d8634856",
+      "bytes": 12390,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -131,6 +131,12 @@
       "sha256": "f97fa1f60ce312b61b2c29a2e2450062bbf3bfc65dadedd578146d118f8e412e",
       "bytes": 13316,
       "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "docs/images/banner.svg",
+      "sha256": "6e4ba168a6d15ba49031c99463d81f7d2588ceb53cfa03383b79f1edd97b5a45",
+      "bytes": 1615,
+      "clearance": "Original project graphic. Review required before publication."
     },
     {
       "path": "docs/LICENSING.md",

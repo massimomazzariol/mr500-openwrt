@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">OpenWrt for the TP-Link Archer MR500 V1 EU</title>
+  <desc id="d">Experimental port. Front LEDs in ENHANCED: power, WAN, 4G, Wi-Fi and one signal bar on, LAN off without a cable.</desc>
+  <rect width="1200" height="360" rx="20" fill="#12263a"/>
+  <text x="60" y="92" font-size="50" font-weight="700" fill="#ffffff">OpenWrt for the Archer MR500</text>
+  <text x="60" y="134" font-size="24" fill="#a9c1d6">TP-Link Archer MR500 V1 EU, 4G+ router with a Fibocom FG621-EA modem</text>
+  <rect x="60" y="180" width="1080" height="130" rx="16" fill="#0a1826" stroke="#2f4d68" stroke-width="2"/>
+  <g font-size="20" text-anchor="middle" fill="#dbe7f1">
+    <circle cx="160" cy="228" r="11" fill="#ffffff"/><text x="160" y="280">Power</text>
+    <circle cx="330" cy="228" r="11" fill="#ffffff"/><text x="330" y="280">WAN</text>
+    <circle cx="500" cy="228" r="11" fill="#ffffff"/><text x="500" y="280">4G+</text>
+    <circle cx="670" cy="228" r="11" fill="#ffffff"/><text x="670" y="280">Wi-Fi</text>
+    <circle cx="840" cy="228" r="10" fill="none" stroke="#5f7d97" stroke-width="2"/><text x="840" y="280">LAN</text>
+    <rect x="1002" y="228" width="12" height="12" rx="2" fill="#ffffff"/>
+    <rect x="1023" y="219" width="11" height="20" rx="2" fill="none" stroke="#5f7d97" stroke-width="2"/>
+    <rect x="1043" y="210" width="11" height="29" rx="2" fill="none" stroke="#5f7d97" stroke-width="2"/>
+    <text x="1028" y="280">Signal</text>
+  </g>
+</svg>

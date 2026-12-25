@@ -1,9 +1,24 @@
 # OpenWrt for the TP-Link Archer MR500 V1 (EU)
 
+![OpenWrt for the Archer MR500, with the front LEDs as shown by ENHANCED](docs/images/banner.svg)
+
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](#read-this-first)
+[![OpenWrt 25.12.7](https://img.shields.io/badge/OpenWrt-25.12.7-00B5E2?logo=openwrt&logoColor=white)](https://github.com/openwrt/openwrt/tree/v25.12.7)
+[![Linux 6.12.122](https://img.shields.io/badge/Linux-6.12.122-333333?logo=linux&logoColor=white)](docs/BUILD.md)
+[![Target ramips/mt7621](https://img.shields.io/badge/target-ramips%2Fmt7621-555555)](docs/HARDWARE-AND-GEOMETRY.md)
+[![Tested on one router](https://img.shields.io/badge/tested%20on-1%20router-yellow)](docs/HARDWARE-CHECKLIST.md)
+[![License GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
+
 An independent, experimental port of official OpenWrt **25.12.7** (ramips/mt7621, Linux 6.12.122) to the TP-Link Archer MR500 V1 EU, a 4G+ router with a Fibocom FG621-EA modem. This is not an official OpenWrt or TP-Link project.
 
+**Contents:** [Read this first](#read-this-first) · [Two versions](#two-versions) · [What works](#what-works) · [Changes and origins](#what-was-changed-and-where-it-comes-from) · [Tests](#how-it-was-tested) · [Installation](#installation) · [LTE](#setting-up-lte) · [Build](#build-it-yourself) · [Credits](#credits)
+
+## Read this first
+
+I own one Archer MR500 V1 EU and everything here was developed and tested on it. I installed OpenWrt for the first time through the serial console (UART), so the board has to be opened. Other units, other hardware versions and other mobile operators may behave differently. If you try it, please [open an issue](https://github.com/massimomazzariol/mr500-openwrt/issues) with your hardware version and result, good or bad. Remove serial numbers, IMEI, SIM numbers and passwords first.
+
 > [!WARNING]
-> All tests ran on one unit. No image of the version described here is published yet. The [October 2026 prerelease](https://github.com/massimomazzariol/mr500-openwrt/releases/tag/experimental-upstream-20261009) is older and was never tested on hardware. Installation needs a serial console and a private backup of the flash. Do not use the TP-Link web updater and do not force an upgrade. Read [installation and recovery](INSTALL.md) first.
+> A mistake can leave the router unusable. No image of the version described here is published yet. The [October 2026 prerelease](https://github.com/massimomazzariol/mr500-openwrt/releases/tag/experimental-upstream-20261009) is older and was never tested on hardware. Installation needs a serial console and a private backup of the flash. Do not use the TP-Link web updater and do not force an upgrade. Read [installation and recovery](INSTALL.md) first.
 
 ## Two versions
 
@@ -12,7 +27,7 @@ An independent, experimental port of official OpenWrt **25.12.7** (ramips/mt7621
 | Aim | As close as possible to official OpenWrt | The same base with additions for daily use |
 | Board support, protected flash layout, LuCI over HTTPS | Yes | Yes |
 | LTE through the standard OpenWrt `ncm` protocol | Yes | Yes |
-| Wi-Fi and modem fixes listed below | Yes | Yes |
+| [Wi-Fi and modem fixes](#what-was-changed-and-where-it-comes-from) | Yes | Yes |
 | Signal bars and 4G+ LED, LTE status page, band selection | No | Yes |
 | LAN, WAN and Wi-Fi LEDs as in the TP-Link guide | No | Yes |
 | Automatic LTE reconnection (Watchcat) | No | Yes |
@@ -37,19 +52,59 @@ State on 25 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HAR
 | Long-term stability, full LTE speed, carrier aggregation | Not tested yet |
 | Factory image, return to the TP-Link firmware | Not tested |
 
-## Fixes on top of OpenWrt 25.12.7
+## What was changed and where it comes from
 
-| Problem | Fix | In |
+Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that the authors named did the work and this project only brought it to this version. "Made here" means written for this project.
+
+### In both versions
+
+| Change | Why | Origin |
 |---|---|---|
-| The MT7663 radio could not join some 5 GHz networks, because the driver tried 160 MHz | Limit it to 80 MHz | Both |
-| 5 GHz broadcast and multicast could stop until the radio was restarted | mt76 commit `7474835fe8a8` by Facundo Karanik | Both |
-| An access point added while the same radio was a Wi-Fi client never came on air | Three OpenWrt main commits by Felix Fietkau | Both |
-| The MT7663 temperature always read zero | mt76 patch by Ahmed Naseef, reads the correct field | Both |
-| Without a SIM, the modem was restarted about every 12 seconds | Wait for a SIM, check every 30 seconds | Both |
+| Board support for the MR500 | OpenWrt does not support this router | Made here, on the OpenWrt MR600 V2 support by Linos Giannopoulos. [thezedt's MR500 work](https://github.com/thezedt/mr500v1-openwrt) was the main hardware reference |
+| Protected flash layout | Keeps the factory calibration and addresses out of reach of an upgrade | Made here |
+| Native LTE setup | The modem works through the standard OpenWrt `ncm` protocol, set up in LuCI | Modem profile taken from OpenWrt (kddred, Fredrik Hallin). Integration made here |
+| Wi-Fi temperature | The MT7663 sensor always read zero | Taken from Linux mt76, by Ahmed Naseef |
+| 5 GHz broadcast and multicast stall | Broadcast stopped until the radio was restarted | Taken from mt76, by Facundo Karanik |
+| Repeater access point stays silent | An access point added while the radio was a Wi-Fi client never came on air | Taken from OpenWrt main, three changes by Felix Fietkau |
+| 5 GHz client limited to 80 MHz | The router could not join a network that also offers 160 MHz | Made here |
+| Waiting for a SIM | Without a SIM the modem was restarted about every 12 seconds | Made here |
 
-The [changelog](CHANGELOG.md) describes the tests behind each fix.
+### Only in ENHANCED
 
-### LEDs: why ENHANCED differs from UPSTREAM
+| Change | Why | Origin |
+|---|---|---|
+| LTE status page, signal bars, band selection | LuCI shows none of this | Made here, using sms-tool. thezedt's modem notes informed the values |
+| Safe sharing of the modem port | Status reads and the connection could disturb each other | Made here |
+| LTE reconnection | LTE can stop passing traffic while still connected | Watchcat from OpenWrt. It now follows the modem when it reconnects, made here |
+| LTE as the backup connection | Ethernet WAN or a Wi-Fi client is preferred when both are up | Made here, configuration only |
+| LAN, WAN and Wi-Fi LEDs | See [below](#leds-why-enhanced-differs-from-upstream) | Made here |
+| htop with temperatures | Shows the sensors of the router | htop 3.5.3, with a [patch made here](https://github.com/massimomazzariol/htop) |
+| `mr500v1.local` name, DNS answers during short outages | Easier access, fewer interruptions | umdns and dnsmasq from OpenWrt, configuration made here |
+| Repeater mode | OpenWrt images do not include it | relayd from OpenWrt, with local changes [under review](#wi-fi-repeater-and-relayd) |
+| iperf3 | Speed tests | From OpenWrt, unchanged |
+
+Patches are kept as separate files with their authors. See [full credits and commit numbers](docs/CREDITS-AND-PROVENANCE.md).
+
+## How it was tested
+
+Faults were reproduced before the fix where possible, then the same test was repeated with it. All results come from one router.
+
+| Test | Before | After |
+|---|---|---|
+| Access point added while the radio is a Wi-Fi client | Never on air | 10 of 10 on the router, 18 of 18 in a virtual machine |
+| Continuous 5 GHz multicast | Stopped after about 3 minutes | One hour without a stall |
+| Joining a 5 GHz network that offers 160 MHz | Failed on both attempts | Joined on both boots, 122 of 122 pings |
+| MT7663 temperature | Zero | 54 to 61 °C |
+| Modem without a SIM | A restart every 12 seconds | One log line, no restarts |
+| LTE with a real SIM | - | Pings 20 of 20, 10 MB in 14 seconds with a weak signal |
+| LTE stall | - | Recovered without help, back 9 seconds after the restart |
+| LAN LED with a cable link | Blinked without a cable | On after about one second, off within two |
+
+Before installation, every image also goes through automatic checks of its layout, size limit, device identity and upgrade protection. Damaged or mismatched images must be refused. The scripts are in this repository.
+
+Not everything is covered yet: see [what works](#what-works) and the [evidence register](docs/HARDWARE-CHECKLIST.md), which also records failures and limits.
+
+## LEDs: why ENHANCED differs from UPSTREAM
 
 UPSTREAM follows the usual OpenWrt setup, taken from the MR600 V2. OpenWrt assigns one network device to a LED. The LAN LED is assigned to the `br-lan` bridge, which includes Wi-Fi, so it blinks without any cable. The WAN LED follows the Ethernet WAN port only and stays off on LTE. ENHANCED restores the meaning given in the [TP-Link user guide](https://static.tp-link.com/upload/manual/2022/202206/20220623/1910013017_Archer%20MR500(EU)_UG_REV1.0.0.pdf), pages 3 and 4:
 
@@ -60,6 +115,20 @@ UPSTREAM follows the usual OpenWrt setup, taken from the MR600 V2. OpenWrt assig
 | Wi-Fi | Blinks with 5 GHz traffic | Steady when either radio is active |
 
 A small service, `mr500-leds`, checks the state every two seconds. The WAN LED shows that a connection is up. It does not prove that Internet access works. A LED configured in *System > LED Configuration* is left to the user.
+
+## Installation
+
+This is the path used for the first installation on 20 December 2026. No other path has been tested, including the TP-Link web page and the factory image.
+
+```mermaid
+flowchart LR
+    A[Open the router and connect a 3.3 V UART adapter] --> B[Load the initramfs image into RAM over TFTP]
+    B --> C[Back up the whole flash]
+    C --> D[Install the sysupgrade image in LuCI]
+    D --> E[Restart without the serial cable]
+```
+
+The first step writes nothing to the flash: the image runs from RAM. The backup matters because the flash holds the Wi-Fi calibration and addresses of your unit, which cannot be downloaded again. Later updates were installed over the network, with settings kept. Follow the full [installation and recovery notes](INSTALL.md).
 
 ## Setting up LTE
 
