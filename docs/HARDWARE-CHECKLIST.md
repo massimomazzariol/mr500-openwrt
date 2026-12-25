@@ -92,6 +92,46 @@ Read-only SSH session about six minutes after boot. The two LTE scripts below ar
 | Watchcat device | FAIL | Log reported that @wwan0 could not be resolved for pinging. |
 | Memory and overlay | PASS for one sample | 40040 KiB available, 5836 KiB overlay free. |
 
+## 2026-12-25 · ENHANCED with patches 004, 005 and 0303 · repeater, real SIM
+
+One Italian operator, no PIN, weak signal. The LED service was copied to the running system. The home Wi-Fi stayed the preferred connection.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| SIM inserted before power-on | PASS | The modem registered and wwan0 came up on its own. |
+| Empty APN | FAIL | Address received and gateway answered, but 0 of 8 external pings. The operator's APN is required. |
+| APN set | PASS | Up in 8 seconds. External pings 5/5 and 3/3, later 20/20 with an average of 99 ms. |
+| LTE download | PASS for one run | 10 MB in 14 seconds, no interface errors. |
+| Signal | Weak | RSRP between -120 and -125 dBm, one bar. |
+| Watchcat on a real stall | PASS once | After almost two hours LTE stopped passing traffic while still connected. Watchcat restarted it after 15 minutes and it was back in 9 seconds. The cause of the stall is unknown. |
+| LAN LED | PASS | Off without a LAN link. On about one second after the link came up, off within two seconds. |
+| WAN and Wi-Fi LEDs | PASS | Steady with an active uplink and an active radio. The operator confirmed it by eye. |
+| Power, 4G and signal LEDs | PASS | Matched the software state. 4G+ blinking was not seen. |
+| Failover to LTE and back, long-term stability, carrier aggregation | NOT TESTED | Required before a release. |
+
+## 2026-12-25 · ENHANCED with patches 004, 005 and 0303 · repeater, no SIM
+
+The driver was first loaded from RAM for the comparison. The image was then installed over SSH with settings kept.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| 5 GHz multicast, previous driver | FAIL | Conversion off, 10 packets per second. No frame was confirmed after about three minutes. |
+| Same with patch 0303 | PASS for one hour | Longest time without a confirmation 1 second. A client received 31308 of 31597 packets in 53 minutes, with the losses in bursts of two or three seconds about every five minutes. |
+| Sysupgrade with settings | PASS | Uplink, both access points, DNS and external ping 3/3. |
+| Modem without a SIM | PASS | One log line, then no restarts. |
+| Modem with a SIM, long-term stability, throughput | NOT TESTED | Required before a release. |
+
+## 2026-12-25 · patches 004 and 005 mounted temporarily · repeater, no SIM
+
+The changed files were mounted from RAM over the installed ones. Nothing was flashed.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| 2.4 GHz AP changed by a reload, stock wpad | FAIL | The access point stayed without a channel. This is the fault that patch 004 fixes. |
+| Same with patch 004 | PASS 10/10 | Two rounds: option changed, second AP added, both changed, second AP removed. 5 GHz stayed on air. |
+| Modem without a SIM, patch 005 | PASS | One log line, then no restarts. ifdown stopped the wait and the lock was free. |
+| Modem with a SIM | NOT TESTED | The insertion was only simulated. |
+
 ## 2026-12-24 · ENHANCED 25.12.7 at 7dd20fc · repeater, no SIM
 
 Installed over SSH with settings kept and the operator present. The relayd init change and umdns were added to the running system by hand. They are part of the next build, which has not been flashed.

@@ -1,0 +1,44 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# LAN, WAN and WLAN LEDs as the TP-Link user guide describes them. A kernel netdev
+# trigger follows one device only, so it cannot cover three LAN ports or any uplink.
+[ "$(cat /tmp/sysinfo/board_name)" = tplink,mr500-v1-eu ] || exit 1
+ports=$(jsonfilter -i /etc/board.json -e '@.network.lan.ports[*]')
+overrides=$(uci -q show system)
+zero=00000000
+
+led() {
+	path=/sys/class/leds/white:$1
+	[ -d "$path" ] || return 0
+	case "$overrides" in *".sysfs='white:$1'"*) return 0 ;; esac
+	echo none > "$path/trigger"
+	echo "$2" > "$path/brightness"
+}
+# Reading the carrier of a disabled interface fails and counts as no link.
+linked() {
+	for file; do
+		carrier=
+		{ read -r carrier < "$file"; } 2>/dev/null
+		[ "$carrier" = 1 ] && return 0
+	done
+	return 1
+}
+online() {
+	while read -r _ target _ _ _ _ _ mask _; do
+		[ "$target$mask" = $zero$zero ] && return 0
+	done < /proc/net/route
+	[ -e /proc/net/ipv6_route ] || return 1
+	while read -r target length _ _ _ _ _ _ _ dev; do
+		[ "$target$length" = $zero$zero$zero${zero}00 ] && [ "$dev" != lo ] && return 0
+	done < /proc/net/ipv6_route
+	return 1
+}
+
+lan=
+for port in $ports; do lan="$lan /sys/class/net/$port/carrier"; done
+while :; do
+	linked $lan && led lan 1 || led lan 0
+	online && led wan 1 || led wan 0
+	linked /sys/class/ieee80211/phy*/device/net/*/carrier && led wlan 1 || led wlan 0
+	sleep 2
+done

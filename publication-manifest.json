@@ -17,8 +17,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5a0942407ba04766c0e0e8fa798a9f547bcffc805e092b94bc5e1c03ad5ee759",
-      "bytes": 3805,
+      "sha256": "6a55a4d3142c4ccf6da091fc8ca676ac01a1b0be825014e7d20f5f7dba335102",
+      "bytes": 5799,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "e1e93346f8c0af6acc9744c9c53a34f6dc3fafc436d4646e2fd073ff438e9d87",
-      "bytes": 5239,
+      "sha256": "c9410dc8d6ee6dd8aada9206753f4f21211edb38b3b12aa5b52ab8aefeed3add",
+      "bytes": 6468,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -98,14 +98,14 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "0dda69a39e98119924feed3f03bcb2ad508265c1163c5ff3d47efe16af5de21e",
-      "bytes": 5644,
+      "sha256": "72643bc59b836851abb34e290ac0ddff6ca7aeaa830a23e2689f549f09b7941c",
+      "bytes": 5711,
       "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "docs/CREDITS-AND-PROVENANCE.md",
-      "sha256": "62b0195e19dc86ec95819bd969b0255ecd077d176ca545ee8697d23db40b7a86",
-      "bytes": 5272,
+      "sha256": "526cc70d99209ed3ef8307ab9babd737be4338cea24d7efee8d98ae61d7e6b12",
+      "bytes": 5653,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "41ef72365d79da9f6da837bc560d71eb0984831f815031408a34cc27ecc28c70",
-      "bytes": 9019,
+      "sha256": "9702916efe6351b1065767ad0d7f0acfb42898046f4197101949d5360fb85ae3",
+      "bytes": 9417,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -128,8 +128,8 @@
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "sha256": "891c525c6410ac630955502c25e50edd4b791c72419266ec59fb6590474d6f64",
-      "bytes": 10361,
+      "sha256": "f97fa1f60ce312b61b2c29a2e2450062bbf3bfc65dadedd578146d118f8e412e",
+      "bytes": 13316,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -199,9 +199,21 @@
       "clearance": "Source candidate. Review required before publication."
     },
     {
+      "path": "profiles/optional/lte/files/etc/init.d/mr500-leds",
+      "sha256": "488ba3908e6165cf9b60c63aaa780f6b5dea26a97398b6c1507044d712546168",
+      "bytes": 377,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/optional/lte/files/usr/sbin/mr500-leds",
+      "sha256": "8551212cf3ae694fd955cdc50f7c93deaa8c271dc25c3ff2d7352fbd8a02d20f",
+      "bytes": 1397,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
       "path": "profiles/optional/lte/files/etc/uci-defaults/95-mr500-status",
-      "sha256": "aae1d89a1490a80d87bc57122ec4eb6749e6176d96b4eb6276af92f189f0d791",
-      "bytes": 772,
+      "sha256": "72a5284a5dc2876760a41f16eeff25007c70b37190d123a82a4bd456bc6dff26",
+      "bytes": 1052,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -230,8 +242,8 @@
     },
     {
       "path": "profiles/optional/lte/ncm.patch",
-      "sha256": "f95eca05beadf52e6381788dc74b9cb0e7929bd52c7e0defe7778767443c7350",
-      "bytes": 466,
+      "sha256": "f2803e0b78a42d230d0fda52c0f3cc161589a1a9076a72c89204c03c95afabf7",
+      "bytes": 861,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -277,9 +289,21 @@
       "clearance": "Source candidate. Review required before publication."
     },
     {
+      "path": "patches/upstream/005-ncm-wait-for-sim.patch",
+      "sha256": "58ce263cd61fb8935e8b7c05ebd166f16144a0d5c6b829a2715a773d68d9beab",
+      "bytes": 2409,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "patches/upstream/004-hostapd-apsta-reload.patch",
+      "sha256": "1a4787065d224175f3d554179fbb5fce22cd5395572b3c247767c7504bc799c6",
+      "bytes": 2755,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
       "path": "profiles/upstream/package-patches.json",
-      "sha256": "21272edc73960769d7ed6cd2dc3f40e7ba3c618f2470250a5e914f6854c25eaa",
-      "bytes": 403,
+      "sha256": "84de28543580d1696c67bfe545d32b1112c5b5bdbd5082bd526d3f855600963a",
+      "bytes": 547,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -292,6 +316,12 @@
       "path": "profiles/upstream/patches/0302-mt7663e-vht80.patch",
       "sha256": "c4d86b5cf4d2174c808d01246956894a699505860460f08ea8815502c07ab4b3",
       "bytes": 604,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/upstream/patches/0303-mt7615-group-status.patch",
+      "sha256": "407c80e5bc09f8f5762ba9f773308bdb5d95b742d0eb3bc8f75175ebf6f526b0",
+      "bytes": 1607,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -599,8 +629,8 @@
     },
     {
       "path": "scripts/prepare_source.py",
-      "sha256": "71fe8e65ae70236a4729a14b9dd929d6df85ec1931ea044353f31a3f2007e7e8",
-      "bytes": 5172,
+      "sha256": "c6297e8d6b44228109b9fd06acff31fcd65da0190f5f7c2c873686bb12c814f5",
+      "bytes": 5188,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -611,8 +641,8 @@
     },
     {
       "path": "scripts/test_lte.py",
-      "sha256": "4c76cf5528db098ddabed1263c41f61a8839ff388727be843c7bd8425bbfc7ab",
-      "bytes": 5862,
+      "sha256": "7d9cf735ce1373777bbca0d21b2ad373e57657438f995664cc11af9a3c624fce",
+      "bytes": 8922,
       "clearance": "Source candidate. Review required before publication."
     },
     {

@@ -1,0 +1,80 @@
+comgt-ncm: wait for a SIM card instead of restarting the modem
+
+Without a SIM the connect command fails and netifd starts over about every
+12 seconds, for ever. Ask the modem first: while it answers "SIM not
+inserted" (+CME ERROR: 10) check again every 30 seconds, without log lines.
+Any other answer goes on as before.
+
+diff --git a/package/network/utils/comgt/Makefile b/package/network/utils/comgt/Makefile
+index b00948e..681200e 100644
+--- a/package/network/utils/comgt/Makefile
++++ b/package/network/utils/comgt/Makefile
+@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=comgt
+ PKG_VERSION:=0.32
+-PKG_RELEASE:=37
++PKG_RELEASE:=38
+ 
+ PKG_SOURCE:=$(PKG_NAME).$(PKG_VERSION).tgz
+ PKG_SOURCE_URL:=@SF/comgt
+@@ -97,6 +97,7 @@ endef
+ define Package/comgt-ncm/install
+ 	$(INSTALL_DIR) $(1)/etc/gcom
+ 	$(INSTALL_DATA) ./files/ncm.json $(1)/etc/gcom/ncm.json
++	$(INSTALL_DATA) ./files/simmissing.gcom $(1)/etc/gcom/simmissing.gcom
+ 	$(INSTALL_DIR) $(1)/lib/netifd/proto
+ 	$(INSTALL_BIN) ./files/ncm.sh $(1)/lib/netifd/proto/ncm.sh
+ endef
+diff --git a/package/network/utils/comgt/files/ncm.sh b/package/network/utils/comgt/files/ncm.sh
+index 9cb5b1e..74a08b3 100644
+--- a/package/network/utils/comgt/files/ncm.sh
++++ b/package/network/utils/comgt/files/ncm.sh
+@@ -26,6 +26,11 @@ proto_ncm_init_config() {
+ 	proto_config_add_defaults
+ }
+ 
++ncm_sim_missing() {
++	gcom -d "$1" -s /etc/gcom/simmissing.gcom
++	[ $? -eq 10 ]
++}
++
+ proto_ncm_setup() {
+ 	local interface="$1"
+ 
+@@ -132,6 +137,14 @@ proto_ncm_setup() {
+ 		}
+ 	done
+ 
++	# Without a SIM netifd would restart the modem every few seconds, for ever
++	ncm_sim_missing "$device" && {
++		echo "No SIM card, waiting for one"
++		while ncm_sim_missing "$device"; do
++			sleep 30
++		done
++	}
++
+ 	[ -n "$pincode" ] && {
+ 		PINCODE="$pincode" gcom -d "$device" -s /etc/gcom/setpin.gcom || {
+ 			echo "Unable to verify PIN"
+diff --git a/package/network/utils/comgt/files/simmissing.gcom b/package/network/utils/comgt/files/simmissing.gcom
+new file mode 100644
+index 0000000..a2fea73
+--- /dev/null
++++ b/package/network/utils/comgt/files/simmissing.gcom
+@@ -0,0 +1,15 @@
++# exit 10 only when the modem says that no SIM is inserted (+CME ERROR: 10)
++opengt
++ set com 115200n81
++ set senddelay 0.02
++ waitquiet 1 0.2
++ flash 0.1
++
++ send "AT+CMEE=1^m"
++ waitfor 5 "OK","ERROR"
++
++ send "AT+CPIN?^m"
++ waitfor 5 "+CPIN:","CME ERROR: 10^m"
++ if % = 1 exit 10
++
++ exit 0

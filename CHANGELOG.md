@@ -1,12 +1,26 @@
 # Release notes
 
+## Local LED behaviour for ENHANCED
+
+The LAN LED blinked with Wi-Fi traffic because it followed the whole LAN bridge, and the WAN LED stayed off on LTE. A new service, mr500-leds, restores the meaning in the TP-Link user guide: LAN for a connected cable, WAN for any active uplink and Wi-Fi for an active radio, all steady. On first boot the two unchanged board assignments are removed. Custom LED assignments are kept. UPSTREAM is unchanged. The [README](README.md) explains the reasons. On the router the service gave the expected states with an LTE session, an active Wi-Fi and no LAN cable. The LAN LED followed a cable link going up and down.
+
+## Local fix for the 5 GHz multicast stall in both images
+
+On MT7663 the access point could stop sending all broadcast and multicast frames until the radio was restarted. mt76 commit `7474835fe8a8` by Facundo Karanik fixes this and is now carried unchanged as patch 0303. With multicast-to-unicast conversion off, the previous driver stalled after about three minutes. The patched one ran for one hour without a stall. The wireless defaults of the image are unchanged.
+
+## Local Wi-Fi repeater and no-SIM fixes for both images
+
+On a radio that is also a Wi-Fi client, an access point added or changed by a settings reload never came on air until the radio was restarted. Three OpenWrt main commits by Felix Fietkau fix this in hostapd and are now backported as patch 004. An x86 virtual machine and the router showed the fault with the stock package. With the fixed one, 18 of 18 cases passed in the virtual machine and 10 of 10 on the router. The fixed program was mounted temporarily and no image was flashed.
+
+Without a SIM, netifd restarted the modem about every 12 seconds. Patch 005 makes ncm wait while the modem reports that no SIM is inserted and check again every 30 seconds. The wait was tested on the router without a SIM. A real SIM was tested later the same day. The local packages have release numbers one above the official ones.
+
 ## Local first-boot defaults for ENHANCED
 
-LTE now has route metric 20, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. dnsmasq answers from expired cache entries while refreshing them. The default host name is mr500v1 and umdns answers for mr500v1.local. Values already configured are kept. relayd accepts ipaddr_network, so the router stays reachable at its upstream address in repeater mode. The [profile guide](docs/ENHANCED.md) describes the standalone and repeater setups. Failover has not been tested with a live LTE session. Archived images do not contain these defaults.
+LTE now has route metric 20, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. dnsmasq answers from expired cache entries while refreshing them. The default host name is mr500v1 and umdns answers for mr500v1.local. Values already configured are kept. relayd accepts ipaddr_network, so the router stays reachable at its upstream address in repeater mode. The [profile guide](docs/ENHANCED.md) describes the standalone and repeater setups. Failover has not been tested yet. Archived images do not contain these defaults.
 
 ## Local LTE recovery and status fixes for ENHANCED
 
-Watchcat resolved @wwan0 once at startup. If the modem attached later, probes followed the default route and a working Ethernet WAN could hide an LTE outage. ENHANCED now restarts a running Watchcat when wwan0 comes up. The router log showed the failed resolution on 2026-12-23. The fix itself was tested with stubs only.
+Watchcat resolved @wwan0 once at startup. If the modem attached later, probes followed the default route and a working Ethernet WAN could hide an LTE outage. ENHANCED now restarts a running Watchcat when wwan0 comes up. The router log showed the failed resolution on 2026-12-23. On 2026-12-25 it recovered one real LTE stall on the router.
 
 Without a SIM the retrying NCM setup held the AT lock almost continuously, so the sampler never wrote the offline state. A lost connection could therefore leave old status and LEDs in place. The sampler now publishes offline without the lock. Archived images do not contain either fix.
 

@@ -1,16 +1,32 @@
+diff --git a/package/network/utils/comgt/files/ncm.sh b/package/network/utils/comgt/files/ncm.sh
+index 74a08b3..47ace8b 100644
 --- a/package/network/utils/comgt/files/ncm.sh
 +++ b/package/network/utils/comgt/files/ncm.sh
-@@ -29,4 +29,6 @@
+@@ -33,6 +33,8 @@ ncm_sim_missing() {
+ 
  proto_ncm_setup() {
  	local interface="$1"
 +	exec 9>/var/run/mr500-at.lock
 +	flock -x 9 || return 1
  
  	local connect context_type devname devpath finalize ifpath initialize manufacturer setmode
-@@ -233,4 +235,6 @@
+ 
+@@ -141,7 +143,9 @@ proto_ncm_setup() {
+ 	ncm_sim_missing "$device" && {
+ 		echo "No SIM card, waiting for one"
+ 		while ncm_sim_missing "$device"; do
++			flock -u 9
+ 			sleep 30
++			flock -x 9 || return 1
+ 		done
+ 	}
+ 
+@@ -245,6 +249,8 @@ proto_ncm_setup() {
+ 
  proto_ncm_teardown() {
  	local interface="$1"
 +	exec 9>/var/run/mr500-at.lock
 +	flock -x 9 || return 1
  
  	local manufacturer disconnect
+ 

@@ -17,4 +17,11 @@ uci -q get dhcp.@dnsmasq[0] >/dev/null &&
 [ "$(uci -q get system.@system[0].hostname)" = OpenWrt ] &&
 	uci set system.@system[0].hostname='mr500v1'
 
+# mr500-leds drives these two. Drop only the untouched board defaults.
+for led in lan:br-lan wan:wan; do
+	[ "$(uci -q get system.led_${led%:*}.sysfs)" = "white:${led%:*}" ] &&
+		[ "$(uci -q get system.led_${led%:*}.dev)" = "${led#*:}" ] &&
+		uci delete system.led_${led%:*}
+done
+
 exit 0

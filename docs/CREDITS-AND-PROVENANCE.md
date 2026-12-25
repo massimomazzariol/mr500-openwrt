@@ -10,6 +10,10 @@ Local MR500 device-support commit `e2c6be5bee0626b10c485ec995a5cc93ae1f3248`, by
 
 The optional `relayd-fixes` profile carries two relayd commits by Massimo Mazzariol, `79ba7f401471712a0032aff131ec2b7e13f244b2` and `0a66b106f145c69a140e1f2ffbb934d1bb9b7f8c`, as unchanged GitHub `.patch` files. Both are proposed upstream as openwrt/relayd#2 and #1. relayd is GPL-2.0.
 
+Patch 004 backports three OpenWrt main commits by Felix Fietkau to the hostapd package: `a6969351a7bf`, `e7cf46369be4` and `df70de353d96`. Drop it once the pinned release contains them. Patch 005 is local work.
+
+Patch 0303 is mt76 commit `7474835fe8a89d3a4f17dfbf7d1ae07b4aa095a6` by Facundo Karanik as an unchanged GitHub `.patch` file. Drop it once the pinned mt76 contains it.
+
 Local work includes the protected layout, image and DTB validation, frozen artifact provenance, source preparation and the read-only diagnostic.
 
 ## December 2026 review

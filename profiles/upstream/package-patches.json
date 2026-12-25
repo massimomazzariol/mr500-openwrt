@@ -9,6 +9,10 @@
     {
       "file": "0302-mt7663e-vht80.patch",
       "sha256": "c4d86b5cf4d2174c808d01246956894a699505860460f08ea8815502c07ab4b3"
+    },
+    {
+      "file": "0303-mt7615-group-status.patch",
+      "sha256": "407c80e5bc09f8f5762ba9f773308bdb5d95b742d0eb3bc8f75175ebf6f526b0"
     }
   ]
 }

@@ -103,4 +103,51 @@ for config, expected in [
         subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron')],
                        env={'PATH': d + ':/usr/bin:/bin'}, check=True)
         assert Path(d, 'calls').read_text().splitlines() == expected, config
-print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state, first-boot defaults')
+board = {'system.led_lan.sysfs': 'white:lan', 'system.led_lan.dev': 'br-lan',
+         'system.led_wan.sysfs': 'white:wan', 'system.led_wan.dev': 'wan'}
+for config, expected in [
+    (board, ['delete system.led_lan', 'delete system.led_wan']),
+    (board | {'system.led_lan.dev': 'lan2'}, ['delete system.led_wan'])]:
+    with tempfile.TemporaryDirectory() as d:
+        for key, value in config.items():
+            Path(d, key).write_text(value)
+        stub = Path(d, 'uci')
+        stub.write_text(f'#!/bin/sh\n[ "$1" != -q ] || shift\n'
+                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac\n')
+        stub.chmod(0o755)
+        subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron')],
+                       env={'PATH': d + ':/usr/bin:/bin'}, check=True)
+        assert Path(d, 'calls').read_text().splitlines() == expected, config
+
+leds = (files / 'usr/sbin/mr500-leds').read_text()
+subprocess.run(['sh', '-n', str(files / 'etc/init.d/mr500-leds')], check=True)
+route = 'Iface Destination Gateway Flags RefCnt Use Metric Mask MTU\n'
+lan_only = route + 'br-lan 0001A8C0 00000000 0001 0 0 0 00FFFFFF 0\n'
+lte = lan_only + 'usb0 00000000 0100000A 0003 0 0 20 00000000 0\n'
+zeros = '0' * 32
+v6 = f'{zeros} 00 {zeros} 00 {zeros} ffffffff 1 0 00200200 %s\n'
+for carriers, ipv4, ipv6, custom, expected in [
+    ({}, lan_only, v6 % 'lo', '', '000'),
+    ({'lan3': '1'}, lan_only, v6 % 'lo', '', '100'),
+    ({'lan2': '0', 'wifi': '1'}, lte, '', '', '011'),
+    ({'lan2': '1', 'wifi': '1'}, lan_only, v6 % 'wan', '', '111'),
+    ({'lan1': '1', 'wifi': '1'}, lte, '', "system.x.sysfs='white:lan'", '-11')]:
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        paths = {f'sys/class/net/{port}/carrier': carriers.get(port, '') for port in ('lan1', 'lan2', 'lan3')}
+        paths['sys/class/ieee80211/phy1/device/net/phy1-ap0/carrier'] = carriers.get('wifi', '')
+        paths |= {'proc/net/route': ipv4, 'proc/net/ipv6_route': ipv6}
+        for name in ('lan', 'wan', 'wlan'):
+            paths[f'sys/class/leds/white:{name}/brightness'] = '-'
+        for path, content in paths.items():
+            (root/path).parent.mkdir(parents=True, exist_ok=True)
+            (root/path).write_text(content + '\n' if content and not content.endswith('\n') else content)
+        for name, body in [('jsonfilter', 'printf "lan1\\nlan2\\nlan3\\n"'), ('uci', f'echo "{custom}"')]:
+            (root/name).write_text(f'#!/bin/sh\n{body}\n')
+            (root/name).chmod(0o755)
+        source = leds.replace('/sys/class/', d + '/sys/class/').replace('/proc/net/', d + '/proc/net/')
+        source = source.replace('$(cat /tmp/sysinfo/board_name)', 'tplink,mr500-v1-eu').replace('sleep 2', 'exit 0')
+        subprocess.run(['sh', '-c', source], env={'PATH': d + ':/usr/bin:/bin'}, check=True)
+        state = ''.join((root/f'sys/class/leds/white:{name}/brightness').read_text().strip() for name in ('lan', 'wan', 'wlan'))
+        assert state == expected, (carriers, state)
+print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state, first-boot defaults, LEDs')
