@@ -38,8 +38,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "067ef6aba12b91867b8f23a5a96ff7a89a9877ddfdf262c7b72af75c1335b005",
-      "bytes": 12693,
+      "sha256": "c7b963c0aa1fc9008cf4301a24c8f0380043f83c185b72e9a9eb94c2e78c91b3",
+      "bytes": 13853,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "2d931b23da2496a67cd0714019f15c7857874852d8824d182a2fabe6f3f8373f",
-      "bytes": 9465,
+      "sha256": "71ee66951719876bc609cfccb2ed2f5b4ba2e3b00f700d6dd5e20b6a4e420b47",
+      "bytes": 10758,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -128,8 +128,14 @@
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "sha256": "bf3c227ffad9b4f5529565b4a9a5a3daa3283c4ecc0aea89e9555f053f298c0a",
-      "bytes": 14071,
+      "sha256": "e095f92e7946c68bead93dc9c0b5539d68bd5e4e2c2f3440e5554d562bf611cd",
+      "bytes": 17232,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "docs/LICENSING.md",
+      "sha256": "4692f8172fe0fd772a9e6a68d861d2f0f40fbdad0d031f1ae1239607fa365582",
+      "bytes": 5820,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -145,6 +151,18 @@
       "clearance": "Original project graphic. Review required before publication."
     },
     {
+      "path": "docs/images/data-usage.png",
+      "sha256": "48d66dab1c1a600e193544ab7ff5ffdb4d2473db9db831f007dce3428503bdc8",
+      "bytes": 109519,
+      "clearance": "Original project graphic. Review required before publication."
+    },
+    {
+      "path": "docs/images/mobile-network.png",
+      "sha256": "3b42779dcd84f666c35663c5a2c1f1e7e0457c8d3ec523960a21ab5a7fbe736b",
+      "bytes": 126134,
+      "clearance": "Original project graphic. Review required before publication."
+    },
+    {
       "path": "docs/images/uart-connected.jpg",
       "sha256": "8368bdd13531d2cfece2ef6fa30c9ddc48c545de1c31b7f5dc97bdfe51655167",
       "bytes": 261140,
@@ -155,12 +173,6 @@
       "sha256": "7f73a5f79f80e3b9fbe0136cc9733a32e0eb549b05dfe00b666ea4aa2186b5f5",
       "bytes": 208708,
       "clearance": "Original project graphic. Review required before publication."
-    },
-    {
-      "path": "docs/LICENSING.md",
-      "sha256": "4692f8172fe0fd772a9e6a68d861d2f0f40fbdad0d031f1ae1239607fa365582",
-      "bytes": 5820,
-      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "feeds.conf",
@@ -185,6 +197,24 @@
       "original_source": "work/mr500-public-project/patches/upstream/002-protected-layout.patch",
       "original_source_sha256": "5f6f3647ad34be750eb1de3e7b970a71dcebe52c8f936f78e6ac55df51945b06",
       "modified_or_sanitized": true
+    },
+    {
+      "path": "patches/upstream/003-mt7615-common-release.patch",
+      "sha256": "2d23d4032eecdc3ee5f20d56e96cc7ced31c380c246a2e2bc0955d5956afe3fd",
+      "bytes": 474,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "patches/upstream/004-hostapd-apsta-reload.patch",
+      "sha256": "1a4787065d224175f3d554179fbb5fce22cd5395572b3c247767c7504bc799c6",
+      "bytes": 2755,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "patches/upstream/005-ncm-wait-for-sim.patch",
+      "sha256": "58ce263cd61fb8935e8b7c05ebd166f16144a0d5c6b829a2715a773d68d9beab",
+      "bytes": 2409,
+      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "profiles/optional/diagnostics/seed.config",
@@ -229,21 +259,33 @@
       "clearance": "Source candidate. Review required before publication."
     },
     {
+      "path": "profiles/optional/lte/files/etc/uci-defaults/95-mr500-status",
+      "sha256": "7bfa12f42407112abfd065be8e2b46c85c97a92638b760e3fe9a7aade8e29c80",
+      "bytes": 1428,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/optional/lte/files/lib/upgrade/keep.d/mr500-vnstat",
+      "sha256": "ab74fe9935ea72fabef9eab9e713b6080da2e84edeb7c9cdcf867c312c53da78",
+      "bytes": 22,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
       "path": "profiles/optional/lte/files/usr/sbin/mr500-leds",
       "sha256": "8551212cf3ae694fd955cdc50f7c93deaa8c271dc25c3ff2d7352fbd8a02d20f",
       "bytes": 1397,
       "clearance": "Source candidate. Review required before publication."
     },
     {
-      "path": "profiles/optional/lte/files/etc/uci-defaults/95-mr500-status",
-      "sha256": "72a5284a5dc2876760a41f16eeff25007c70b37190d123a82a4bd456bc6dff26",
-      "bytes": 1052,
+      "path": "profiles/optional/lte/files/usr/sbin/mr500-lte",
+      "sha256": "f7e4362d6ebbaaa224c233ed2b2976c7a3a406c2a800b34c35301376c3cadf67",
+      "bytes": 3321,
       "clearance": "Source candidate. Review required before publication."
     },
     {
-      "path": "profiles/optional/lte/files/usr/sbin/mr500-lte",
-      "sha256": "6faf46c0af87e6bb5ab29b748d30bdaf5382813250786e0b7aaaaf3e5f7e8b6a",
-      "bytes": 2948,
+      "path": "profiles/optional/lte/files/usr/share/luci/menu.d/mr500-usage.json",
+      "sha256": "861aef1d97b4bd5a557c2fd927740176caed68d121b301b627b5bff09f17054c",
+      "bytes": 233,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -254,14 +296,26 @@
     },
     {
       "path": "profiles/optional/lte/files/usr/share/rpcd/acl.d/mr500-lte.json",
-      "sha256": "0a1f64254c1e1f442f110a69eb590de55cda825375085e8421a4c07058bb3eb1",
-      "bytes": 173,
+      "sha256": "81913f5e7a4df73a3a75daa34b41e38401f69be974b79c9bf5ae3bbd250ea481",
+      "bytes": 305,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/optional/lte/files/usr/share/rpcd/acl.d/mr500-usage.json",
+      "sha256": "a26bf8108855e978c82f7efcfa4f93b04848eb92f335a1a594d2a42d0c332ea4",
+      "bytes": 277,
+      "clearance": "Source candidate. Review required before publication."
+    },
+    {
+      "path": "profiles/optional/lte/files/www/luci-static/resources/view/mr500/usage.js",
+      "sha256": "9b5d98eccded26db7af50f86266c14d91f3d233db4c8a714739c95cb58659534",
+      "bytes": 7756,
       "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "profiles/optional/lte/files/www/luci-static/resources/view/status/include/55_mr500.js",
-      "sha256": "672b230ea37073781111f39e3cc11aa1ea84a38cf134f31495ec4fa1614ccbe2",
-      "bytes": 934,
+      "sha256": "71d7628a65ff08e5910bb5d581772e295a4a85fe9e43c372a2e0a5555431ab00",
+      "bytes": 3711,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -272,8 +326,8 @@
     },
     {
       "path": "profiles/optional/lte/seed.config",
-      "sha256": "4cc94f8d385c06c91c1d5feb07de791e3d64c52cd97127248289cf4cfbbd7cfd",
-      "bytes": 49,
+      "sha256": "266f1f6692fd74dc58a02ea75fa38ab911d0fee478afd807f3a1586e31dfd37f",
+      "bytes": 74,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -293,24 +347,6 @@
       "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
       "sha256": "8bd63d88a9eeab8b50af095b21906f4aca1dffbc88f046049466eb111bdbc0ca",
       "bytes": 133
-    },
-    {
-      "path": "patches/upstream/003-mt7615-common-release.patch",
-      "sha256": "2d23d4032eecdc3ee5f20d56e96cc7ced31c380c246a2e2bc0955d5956afe3fd",
-      "bytes": 474,
-      "clearance": "Source candidate. Review required before publication."
-    },
-    {
-      "path": "patches/upstream/005-ncm-wait-for-sim.patch",
-      "sha256": "58ce263cd61fb8935e8b7c05ebd166f16144a0d5c6b829a2715a773d68d9beab",
-      "bytes": 2409,
-      "clearance": "Source candidate. Review required before publication."
-    },
-    {
-      "path": "patches/upstream/004-hostapd-apsta-reload.patch",
-      "sha256": "1a4787065d224175f3d554179fbb5fce22cd5395572b3c247767c7504bc799c6",
-      "bytes": 2755,
-      "clearance": "Source candidate. Review required before publication."
     },
     {
       "path": "profiles/upstream/package-patches.json",
@@ -623,8 +659,8 @@
     },
     {
       "path": "scripts/archive_profile.py",
-      "sha256": "8622a25afbf3e65fc76f0fba3b3ac5d4c7304b61051d3313283d365d17063bf5",
-      "bytes": 3120,
+      "sha256": "305f5fcb7cc067fe9b9a8f49a5782df82feffb8de66107f9edcb9b705c22805a",
+      "bytes": 3130,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -653,8 +689,8 @@
     },
     {
       "path": "scripts/test_lte.py",
-      "sha256": "7d9cf735ce1373777bbca0d21b2ad373e57657438f995664cc11af9a3c624fce",
-      "bytes": 8922,
+      "sha256": "9c498d81f96b267d10b7fdb5d028bc4deac3a4be1402064d3c4c0f5c3dc872e7",
+      "bytes": 11168,
       "clearance": "Source candidate. Review required before publication."
     },
     {

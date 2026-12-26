@@ -22,7 +22,7 @@ if sorted(i['type'] for i in images) != ['factory','kernel','sysupgrade']:
     sys.exit('Incomplete image set')
 manifest, = target.glob('*tplink_mr500-v1-eu.manifest')
 packages = {line.split()[0] for line in manifest.read_text().splitlines()}
-required = {'htop','libsensors5','watchcat','luci-app-watchcat','sms-tool','iperf3','relayd','luci-proto-relay','umdns'}
+required = {'htop','libsensors5','watchcat','luci-app-watchcat','sms-tool','iperf3','relayd','luci-proto-relay','umdns','vnstat2'}
 if not {'luci-ssl','luci-proto-ncm','comgt-ncm','kmod-mt7615e','kmod-mt7603'} <= packages or 'modemmanager' in packages:
     sys.exit('Incorrect base package set')
 enhanced = 'lte' in receipt['profiles']

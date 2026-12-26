@@ -2,6 +2,46 @@
 
 Each section fixes the date, firmware and evidence for all its rows. PASS applies only to the named observation. Append new dated results without overwriting earlier trials.
 
+## 2026-12-26 · ENHANCED with the new LuCI pages and vnStat · repeater, real SIM
+
+Installed over Wi-Fi with settings kept (`sysupgrade` SHA256 starts with 311ba9ba). Checked about two minutes after the first boot.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Settings backup with the vnStat folder, before | FAIL once | A short-lived database file vanished during the backup. Nothing was installed. |
+| Same, keeping only the database file | PASS 3/3 | Repeated right after restarting vnStat. |
+| Sysupgrade with settings | PASS once | Back online in about two and a half minutes. The new files run from the image. |
+| Home network, both access points, LTE | PASS | No kernel errors. The PC reached the Internet over the router's Wi-Fi. |
+| Traffic totals after the upgrade | PASS | The totals and the start date were kept. |
+| Long-term stability, clean install, recovery, buttons | NOT TESTED | |
+
+## 2026-12-26 · base, then ENHANCED, both built on 26 December · repeater, real SIM
+
+Base (`sysupgrade` SHA256 starts with 28863429) was installed first, then ENHANCED (c751a1db) over it from a wired PC, with the saved settings. The base was checked at 154 seconds after a cold boot, ENHANCED at 150 and 300 seconds after its first boot.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Base: boot, uplink, both access points | PASS | 171 packages, no kernel errors. Home ping 3/3 and DNS worked. |
+| Base: LTE with a real SIM | PASS | Address received, ping 5/5. |
+| Base: clients in repeater mode | NOT SUPPORTED | The base has no relayd. With the router's DHCP off, clients of the router get no address. |
+| Upgrade from base to ENHANCED with settings | PASS once | The router accepted the image and answered again in about two minutes. |
+| ENHANCED: uplink, both access points, LTE | PASS at 150 and 300 seconds | 186 packages, no kernel errors. Home ping 3/3, LTE ping 5/5, DNS worked. |
+| ENHANCED: wired client through relayd | PASS | The PC got an address from the main network and reached the Internet over the cable. |
+| Clean install, recovery, buttons, long-term stability | NOT TESTED | Required before a release. |
+
+## 2026-12-26 · ENHANCED with files changed on the running system · repeater, real SIM
+
+These changes are part of the next build, which has not been flashed.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| LTE status page, before | FAIL | The web interface was denied access to the sample. rpcd also checks the path behind the /var link. |
+| Same with the corrected permissions | PASS | Values and ratings confirmed by the operator. |
+| Band command, before | FAIL | The modem leaves the third field of GTACT empty, which the command did not accept. |
+| Same after the fix | PASS once | Set to band 3, then back to automatic. The original list was read back. LTE then stayed up without traffic until wwan0 was restarted. |
+| Signal by band, same position | One short run each | Band 3: RSRP -117 to -121 dBm. Band 1: -125 to -128. Bands 20 and 7: no cell within about 25 seconds. |
+| vnStat on the modem interface | PASS for a short test | Test pings were counted and saved on flash. |
+
 ## 2026-12-26 · ENHANCED 25.12.7 with the official relayd program · repeater, real SIM
 
 The official relayd program from OpenWrt 25.12.7 replaced the patched one of the installed image. Nothing was flashed.

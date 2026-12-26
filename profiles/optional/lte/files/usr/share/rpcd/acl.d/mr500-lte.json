@@ -1,8 +1,13 @@
 {
 	"mr500-lte": {
-		"description": "Read the cached MR500 radio sample",
+		"description": "Read the cached MR500 radio samples",
 		"read": {
-			"file": { "/var/run/mr500-lte": ["read"] },
+			"file": {
+				"/var/run/mr500-lte": ["read"],
+				"/tmp/run/mr500-lte": ["read"],
+				"/var/run/mr500-lte.history": ["read"],
+				"/tmp/run/mr500-lte.history": ["read"]
+			},
 			"ubus": { "file": ["read"] }
 		}
 	}

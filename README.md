@@ -32,12 +32,25 @@ I own one Archer MR500 V1 EU and everything here was developed and tested on it.
 | Board support, protected flash layout, LuCI over HTTPS | Yes | Yes |
 | LTE through the standard OpenWrt `ncm` protocol | Yes | Yes |
 | [Wi-Fi and modem fixes](#what-was-changed-and-where-it-comes-from) | Yes | Yes |
-| Signal bars and 4G+ LED, LTE status page, band selection | No | Yes |
+| Signal bars and 4G+ LED, LTE status page with signal charts, band selection | No | Yes |
+| SIM data usage by hour, day and month | No | Yes |
 | LAN, WAN and Wi-Fi LEDs as in the TP-Link guide | No | Yes |
 | Automatic LTE reconnection (Watchcat) | No | Yes |
 | Wi-Fi repeater tools, htop with temperatures, iperf3 | No | Yes |
 
 See the [ENHANCED guide](docs/ENHANCED.md) for setup and limits
+
+### The LuCI pages added by ENHANCED
+
+*Status > Data usage* shows how much traffic the SIM used
+
+![SIM data usage page with totals for today, yesterday, this month and last month, and bar charts by hour, day and month](docs/images/data-usage.png)
+
+*Status > Overview* rates the LTE signal and shows how it changed in the last 24 hours
+
+![Mobile network section with ratings, limits and 24-hour charts for RSRP, RSRQ and SINR](docs/images/mobile-network.png)
+
+*Both pictures show the real pages with example data. They are not measurements*
 
 ## What works
 
@@ -77,7 +90,8 @@ Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that 
 
 | Change | Why | Origin |
 |---|---|---|
-| LTE status page, signal bars, band selection | LuCI shows none of this | Made here, using sms-tool. thezedt's modem notes informed the values |
+| LTE status page with ratings and 24-hour charts, signal bars, band selection | LuCI shows none of this | Made here, using sms-tool. thezedt's modem notes informed the values |
+| SIM data usage by hour, day and month, in *Status > Data usage* | See how much of the plan is used | Page made here, totals counted by vnStat from OpenWrt |
 | Safe sharing of the modem port | Status reads and the connection could disturb each other | Made here |
 | LTE reconnection | LTE can stop passing traffic while still connected | Watchcat from OpenWrt. It now follows the modem when it reconnects, made here |
 | LTE as the backup connection | Ethernet WAN or a Wi-Fi client is preferred when both are up | Made here, configuration only |
@@ -149,6 +163,12 @@ Loading the initramfs image writes nothing to the flash: the image runs from RAM
 The same page sets the PDP type (IPv4, IPv6 or both) and the network mode. The username and password fields have no effect on this modem, so an APN that requires them does not connect. OpenWrt writes the APN and starts the data call. It does not change the modem firmware or its USB mode. SMS is not supported in LuCI.
 
 The modem uses the Fibocom profile added to OpenWrt in `71118d6522`. A settings-keeping upgrade from the `20261009` images moves their DHCP-based `wwan0` to `ncm`. Customized settings are left alone
+
+### Set the time zone for the data usage charts
+
+*ENHANCED only.* OpenWrt starts in UTC, so the hours, days and months in *Status > Data usage* would not change at your midnight
+
+In *System > System* choose your *Timezone*, then save and apply. No restart is needed. Do this at the first setup: traffic counted before the change stays under the old hours
 
 ## Build it yourself
 

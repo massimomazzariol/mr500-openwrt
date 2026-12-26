@@ -1,0 +1,14 @@
+{
+	"admin/status/mr500-usage": {
+		"title": "Data usage",
+		"order": 5,
+		"action": {
+			"type": "view",
+			"path": "mr500/usage"
+		},
+		"depends": {
+			"acl": [ "mr500-usage" ],
+			"fs": { "/usr/bin/vnstat": "executable" }
+		}
+	}
+}

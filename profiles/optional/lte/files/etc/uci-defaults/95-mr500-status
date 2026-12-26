@@ -24,4 +24,10 @@ for led in lan:br-lan wan:wan; do
 		uci delete system.led_${led%:*}
 done
 
+# Count the traffic of the SIM. On flash the totals survive a power cut, saving every 15 minutes limits the writes.
+if [ -f /etc/vnstat.conf ]; then
+	uci -q get vnstat.@vnstat[0].interface >/dev/null || uci -q add_list vnstat.@vnstat[0].interface='usb0'
+	sed -i -e 's|^;DatabaseDir .*|DatabaseDir "/etc/vnstat"|' -e 's|^;SaveInterval .*|SaveInterval 15|' /etc/vnstat.conf
+fi
+
 exit 0

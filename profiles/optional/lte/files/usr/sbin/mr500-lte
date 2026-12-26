@@ -40,7 +40,7 @@ if [ "$1" = bands ]; then
 	shift
 	current=$(readbands)
 	[ "$(printf '%s\n' "$current" | wc -l)" = 1 ] || exit 1
-	printf '%s\n' "$current" | grep -Eq '^[0-9]+,[0-9]+,[0-9]+(,[0-9]+)+$' || exit 1
+	printf '%s\n' "$current" | grep -Eq '^[0-9]+,[0-9]+,[0-9]*(,[0-9]+)+$' || exit 1
 	if [ "$#" = 0 ]; then
 		echo "$current" | awk -F, '{for(i=4;i<=NF;i++) if($i>100 && $i<200) print $i-100; else if($i==0) print "auto"}'
 		exit 0
@@ -57,7 +57,7 @@ if [ "$1" = bands ]; then
 	at "AT+GTACT=$mode,$list" || exit 1
 	updated=$(readbands)
 	echo "GTACT readback: $updated"
-	[ "$updated" = "$mode,$list" ] || { echo "Band change unconfirmed" >&2; exit 1; }
+	case "$list:$updated" in "0:$mode,"*|"$list:$mode,$list") ;; *) echo "Band change unconfirmed" >&2; exit 1 ;; esac
 	exit 0
 fi
 
@@ -69,7 +69,13 @@ if [ "$up" = true ]; then
 		set -- $fields
 	fi
 fi
-echo "$(date +%s) $*" > "$cache.new" && mv "$cache.new" "$cache" || exit 1
+now=$(date +%s)
+echo "$now $*" > "$cache.new" && mv "$cache.new" "$cache" || exit 1
+# Keep one line every five minutes for 24 hours, in RAM. LuCI draws the charts from it.
+history=$cache.history
+last=$(tail -n 1 "$history" 2>/dev/null | cut -d' ' -f1)
+[ $((now / 300)) = $((${last:-0} / 300)) ] ||
+	{ { tail -n 287 "$history" 2>/dev/null; echo "$now $4 $5 $6"; } > "$history.new" && mv "$history.new" "$history"; }
 overrides=$(uci -q show system)
 led() {
 	path=/sys/class/leds/white:$1

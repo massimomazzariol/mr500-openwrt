@@ -1,0 +1,13 @@
+{
+	"mr500-usage": {
+		"description": "Read the vnStat traffic totals",
+		"read": {
+			"file": {
+				"/usr/bin/vnstat --json h 24": ["exec"],
+				"/usr/bin/vnstat --json d 31": ["exec"],
+				"/usr/bin/vnstat --json m 12": ["exec"]
+			},
+			"ubus": { "file": ["exec"] }
+		}
+	}
+}

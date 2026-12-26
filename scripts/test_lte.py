@@ -3,11 +3,15 @@
 """Exercise FG621 parsing, AT serialization and band validation without a modem."""
 from pathlib import Path
 import fcntl
+import json
 import os
 import subprocess
 import tempfile
 
 files = Path(__file__).resolve().parents[1] / 'profiles/optional/lte/files'
+# /var is a symlink to /tmp, and rpcd checks the permission on the given and on the resolved path.
+acl = json.loads((files / 'usr/share/rpcd/acl.d/mr500-lte.json').read_text())
+assert {f'{d}/run/mr500-lte{s}' for d in ('/var', '/tmp') for s in ('', '.history')} == acl['mr500-lte']['read']['file'].keys(), acl
 awk = files / 'usr/share/mr500/lte.awk'
 script = (files / 'usr/sbin/mr500-lte').read_text()
 subprocess.run(['sh', '-n', str(files / 'usr/sbin/mr500-lte')], check=True)
@@ -30,6 +34,8 @@ ready() { return 0; }
 at() {
     case "$1" in
         AT+GTACT\\?) echo "+GTACT: $(cat bands)" ;;
+        # The modem answers with the full list after a reset, and leaves its third field empty.
+        AT+GTACT=*,0) echo "$1" >> calls; echo '4,3,,1,8,103,120' > bands ;;
         AT+GTACT=*) echo "$1" >> calls; echo "$1" | cut -d= -f2 > bands ;;
         *) exit 99 ;;
     esac
@@ -40,7 +46,7 @@ at() {
         (root/name).write_text(f'#!/bin/sh\n{body}\n')
         (root/name).chmod(0o755)
     env = dict(os.environ, PATH=d + ':' + os.environ['PATH'], STATE=d + '/up')
-    (root/'bands').write_text('10,3,2,0')
+    (root/'bands').write_text('4,3,,1,8,103,120')
     def bands(*args):
         return subprocess.run(['sh', 'test', 'bands', *args], cwd=d, env=env, capture_output=True, text=True)
     with (root/'mr500-at.lock').open('w') as lock:
@@ -51,6 +57,12 @@ at() {
             result = subprocess.run(['sh', 'test', 'sample'], cwd=d, env=env)
             assert result.returncode == code and (root/'mr500-lte').exists() == (not code), up
         assert (root/'mr500-lte').read_text().split()[1:] == ['offline'] + ['-'] * 5
+        history = root/'mr500-lte.history'
+        assert history.read_text().split()[1:] == ['-'] * 3
+        now = int(history.read_text().split()[0])
+        history.write_text(''.join(f'{now - i * 300} -100 -10 5\n' for i in range(300, 0, -1)))
+        assert subprocess.run(['sh', 'test', 'sample'], cwd=d, env=env).returncode == 0
+        assert len(history.read_text().splitlines()) == 288 and history.read_text().endswith(' - - -\n')
         (root/'mr500-lte').write_text('previous')
         (root/'up').write_text('')
         assert subprocess.run(['sh', 'test', 'sample'], cwd=d, env=env).returncode == 1
@@ -68,8 +80,8 @@ at() {
     assert bands('3', 'invalid').returncode == 2 and not (root/'calls').exists()
     assert bands('3', '20').returncode == 0
     assert bands().stdout == '3\n20\n'
-    assert bands('auto').returncode == 0 and bands().stdout == 'auto\n'
-    assert (root/'calls').read_text().splitlines() == ['AT+GTACT=10,3,2,103,120', 'AT+GTACT=10,3,2,0']
+    assert bands('auto').returncode == 0 and bands().stdout == '3\n20\n'
+    assert (root/'calls').read_text().splitlines() == ['AT+GTACT=4,3,,103,120', 'AT+GTACT=4,3,,0']
 
 hook = (files / 'etc/hotplug.d/iface/10-tplink-mr500-4g-led').read_text()
 for iface, action, running, expected in [
@@ -103,6 +115,25 @@ for config, expected in [
         subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron')],
                        env={'PATH': d + ':/usr/bin:/bin'}, check=True)
         assert Path(d, 'calls').read_text().splitlines() == expected, config
+# The database folder also holds a short-lived journal, which would make the settings backup fail.
+assert (files / 'lib/upgrade/keep.d/mr500-vnstat').read_text() == '/etc/vnstat/vnstat.db\n'
+traffic = 'add_list vnstat.@vnstat[0].interface=usb0'
+kept = '\nDatabaseDir "/mnt"\nSaveInterval 5\n'
+for config, before, after, expected in [
+    ({}, ';DatabaseDir "/var/lib/vnstat"\n;SaveInterval 5\n', 'DatabaseDir "/etc/vnstat"\nSaveInterval 15\n', [traffic]),
+    ({'vnstat.@vnstat[0].interface': 'wan'}, kept, kept, [])]:
+    with tempfile.TemporaryDirectory() as d:
+        for key, value in config.items():
+            Path(d, key).write_text(value)
+        Path(d, 'vnstat.conf').write_text(before)
+        stub = Path(d, 'uci')
+        stub.write_text(f'#!/bin/sh\n[ "$1" != -q ] || shift\n'
+                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac\n')
+        stub.chmod(0o755)
+        Path(d, 'calls').touch()
+        subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron').replace('/etc/vnstat.conf', d + '/vnstat.conf')],
+                       env={'PATH': d + ':/usr/bin:/bin'}, check=True)
+        assert Path(d, 'calls').read_text().splitlines() == expected and Path(d, 'vnstat.conf').read_text() == after
 board = {'system.led_lan.sysfs': 'white:lan', 'system.led_lan.dev': 'br-lan',
          'system.led_wan.sysfs': 'white:wan', 'system.led_wan.dev': 'wan'}
 for config, expected in [
@@ -150,4 +181,4 @@ for carriers, ipv4, ipv6, custom, expected in [
         subprocess.run(['sh', '-c', source], env={'PATH': d + ':/usr/bin:/bin'}, check=True)
         state = ''.join((root/f'sys/class/leds/white:{name}/brightness').read_text().strip() for name in ('lan', 'wan', 'wlan'))
         assert state == expected, (carriers, state)
-print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state, first-boot defaults, LEDs')
+print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state, signal history, first-boot defaults, LEDs')
