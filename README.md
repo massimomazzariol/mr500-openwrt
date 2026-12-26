@@ -9,20 +9,20 @@
 [![Testers wanted](https://img.shields.io/badge/testers-wanted-008672?logo=github&logoColor=white)](https://github.com/massimomazzariol/mr500-openwrt/issues)
 [![License GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
 
-An independent, experimental port of official OpenWrt **25.12.7** (ramips/mt7621, Linux 6.12.122) to the TP-Link Archer MR500 V1 EU, a 4G+ router with a Fibocom FG621-EA modem. This is not an official OpenWrt or TP-Link project.
+An independent, experimental port of official OpenWrt **25.12.7** (ramips/mt7621, Linux 6.12.122) to the TP-Link Archer MR500 V1 EU, a 4G+ router with a Fibocom FG621-EA modem. This is not an official OpenWrt or TP-Link project
 
 **Contents:** [Read this first](#read-this-first) · [Two versions](#two-versions) · [What works](#what-works) · [Changes and origins](#what-was-changed-and-where-it-comes-from) · [Tests](#how-it-was-tested) · [Installation](#installation) · [LTE](#setting-up-lte) · [Build](#build-it-yourself) · [Credits](#credits)
 
 ## Read this first
 
-I own one Archer MR500 V1 EU and everything here was developed and tested on it. I installed OpenWrt for the first time through the serial console (UART), so the board has to be opened. Other units, other hardware versions and other mobile operators may behave differently. If you try it, please [open an issue](https://github.com/massimomazzariol/mr500-openwrt/issues) with your hardware version and result, good or bad. Remove serial numbers, IMEI, SIM numbers and passwords first.
+I own one Archer MR500 V1 EU and everything here was developed and tested on it. I installed OpenWrt for the first time through the serial console (UART), so the board has to be opened. Other units, other hardware versions and other mobile operators may behave differently. If you try it, please [open an issue](https://github.com/massimomazzariol/mr500-openwrt/issues) with your hardware version and result, good or bad. Remove serial numbers, IMEI, SIM numbers and passwords first
 
 > [!WARNING]
-> A mistake can leave the router unusable. No image of the version described here is published yet. The [October 2026 prerelease](https://github.com/massimomazzariol/mr500-openwrt/releases/tag/experimental-upstream-20261009) is older and was never tested on hardware. Installation needs a serial console and a private backup of the flash. Do not use the TP-Link web updater and do not force an upgrade. Read [installation and recovery](INSTALL.md) first.
+> A mistake can leave the router unusable. No image of the version described here is published yet. The [October 2026 prerelease](https://github.com/massimomazzariol/mr500-openwrt/releases/tag/experimental-upstream-20261009) is older and was never tested on hardware. Installation needs a serial console and a private backup of the flash. Do not use the TP-Link web updater and do not force an upgrade. Read [installation and recovery](INSTALL.md) first
 
 ![The open Archer MR500 V1 EU used for this project](docs/images/board.jpg)
 
-*The router used for all the tests, opened. The serial number is covered. I also replaced its thermal pads, so the temperatures reported here may differ from those of an untouched unit.*
+*The router used for all the tests, opened. The serial number is covered. I also replaced its thermal pads, so the temperatures reported here may differ from those of an untouched unit*
 
 ## Two versions
 
@@ -37,7 +37,7 @@ I own one Archer MR500 V1 EU and everything here was developed and tested on it.
 | Automatic LTE reconnection (Watchcat) | No | Yes |
 | Wi-Fi repeater tools, htop with temperatures, iperf3 | No | Yes |
 
-See the [ENHANCED guide](docs/ENHANCED.md) for setup and limits.
+See the [ENHANCED guide](docs/ENHANCED.md) for setup and limits
 
 ## What works
 
@@ -58,7 +58,7 @@ State on 26 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HAR
 
 ## What was changed and where it comes from
 
-Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that the authors named did the work and this project only brought it to this version. "Made here" means written for this project.
+Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that the authors named did the work and this project only brought it to this version. "Made here" means written for this project
 
 ### In both versions
 
@@ -87,11 +87,11 @@ Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that 
 | Repeater mode | OpenWrt images do not include it | relayd from OpenWrt. Only its start script has an [addition made here](#wi-fi-repeater-and-relayd) |
 | iperf3 | Speed tests | From OpenWrt, unchanged |
 
-Patches are kept as separate files with their authors. See [full credits and commit numbers](docs/CREDITS-AND-PROVENANCE.md).
+Patches are kept as separate files with their authors. See [full credits and commit numbers](docs/CREDITS-AND-PROVENANCE.md)
 
 ## How it was tested
 
-Faults were reproduced before the fix where possible, then the same test was repeated with it. All results come from one router.
+Faults were reproduced before the fix where possible, then the same test was repeated with it. All results come from one router
 
 | Test | Before | After |
 |---|---|---|
@@ -104,9 +104,9 @@ Faults were reproduced before the fix where possible, then the same test was rep
 | LTE stall | - | Recovered without help, back 9 seconds after the restart |
 | LAN LED with a cable link | Blinked without a cable | On after about one second, off within two |
 
-Before installation, every image also goes through automatic checks of its layout, size limit, device identity and upgrade protection. Damaged or mismatched images must be refused. The scripts are in this repository.
+Before installation, every image also goes through automatic checks of its layout, size limit, device identity and upgrade protection. Damaged or mismatched images must be refused. The scripts are in this repository
 
-Not everything is covered yet: see [what works](#what-works) and the [evidence register](docs/HARDWARE-CHECKLIST.md), which also records failures and limits.
+Not everything is covered yet: see [what works](#what-works) and the [evidence register](docs/HARDWARE-CHECKLIST.md), which also records failures and limits
 
 ## LEDs: why ENHANCED differs from UPSTREAM
 
@@ -118,7 +118,7 @@ UPSTREAM follows the usual OpenWrt setup, taken from the MR600 V2. OpenWrt assig
 | WAN | Follows the Ethernet WAN port and blinks with traffic | Steady when any connection provides a default route: LTE, Ethernet WAN or a Wi-Fi client |
 | Wi-Fi | Blinks with 5 GHz traffic | Steady when either radio is active |
 
-A small service, `mr500-leds`, checks the state every two seconds. The WAN LED shows that a connection is up. It does not prove that Internet access works. A LED configured in *System > LED Configuration* is left to the user.
+A small service, `mr500-leds`, checks the state every two seconds. The WAN LED shows that a connection is up. It does not prove that Internet access works. A LED configured in *System > LED Configuration* is left to the user
 
 ## Installation
 
@@ -136,38 +136,38 @@ flowchart LR
 |---|---|
 | <img src="docs/images/uart-pins.jpg" alt="Pins of the J1 serial header: TX, RX, GND and VCC, which stays open" width="480"> | <img src="docs/images/uart-connected.jpg" alt="Three wires on J1, with the fourth wire left unconnected" width="240"> |
 
-Loading the initramfs image writes nothing to the flash: the image runs from RAM. The backup matters because the flash holds the Wi-Fi calibration and addresses of your unit, which cannot be downloaded again. Later updates were installed over the network, with settings kept. Follow the full [installation and recovery notes](INSTALL.md).
+Loading the initramfs image writes nothing to the flash: the image runs from RAM. The backup matters because the flash holds the Wi-Fi calibration and addresses of your unit, which cannot be downloaded again. Later updates were installed over the network, with settings kept. Follow the full [installation and recovery notes](INSTALL.md)
 
 ## Setting up LTE
 
-1. Insert the SIM with the router switched off.
-2. In LuCI open *Network > Interfaces > wwan0*. Enter the APN given by your operator, and the PIN if the SIM has one.
-3. Save and apply.
+1. Insert the SIM with the router switched off
+2. In LuCI open *Network > Interfaces > wwan0*. Enter the APN given by your operator, and the PIN if the SIM has one
+3. Save and apply
 
 **If LTE connects but no traffic passes, check the APN first.** With an empty APN the test SIM registered and received an address, but no traffic reached the Internet. It worked as soon as the APN was set.
 
 The same page sets the PDP type (IPv4, IPv6 or both) and the network mode. The username and password fields have no effect on this modem, so an APN that requires them does not connect. OpenWrt writes the APN and starts the data call. It does not change the modem firmware or its USB mode. SMS is not supported in LuCI.
 
-The modem uses the Fibocom profile added to OpenWrt in `71118d6522`. A settings-keeping upgrade from the `20261009` images moves their DHCP-based `wwan0` to `ncm`. Customized settings are left alone.
+The modem uses the Fibocom profile added to OpenWrt in `71118d6522`. A settings-keeping upgrade from the `20261009` images moves their DHCP-based `wwan0` to `ncm`. Customized settings are left alone
 
 ## Wi-Fi repeater and relayd
 
-ENHANCED includes the `relayd` program from OpenWrt, unchanged, for repeater mode. Its start script has one addition, `ipaddr_network`, which keeps the router reachable at the address it gets from the main network. See the [setup](docs/ENHANCED.md#standalone-router-and-wi-fi-repeater).
+ENHANCED includes the `relayd` program from OpenWrt, unchanged, for repeater mode. Its start script has one addition, `ipaddr_network`, which keeps the router reachable at the address it gets from the main network. See the [setup](docs/ENHANCED.md#standalone-router-and-wi-fi-repeater)
 
-Earlier test images carried two relayd patches, [relayd#1](https://github.com/openwrt/relayd/pull/1) and [relayd#2](https://github.com/openwrt/relayd/pull/2). I removed them and closed both. The fault they worked around is in the rt2x00 Wi-Fi driver of another router, not in relayd, and the MR500 does not use that driver. The proposed fix is [openwrt/openwrt#27949](https://github.com/openwrt/openwrt/pull/27949).
+Earlier test images carried two relayd patches, [relayd#1](https://github.com/openwrt/relayd/pull/1) and [relayd#2](https://github.com/openwrt/relayd/pull/2). I removed them and closed both. The fault they worked around is in the rt2x00 Wi-Fi driver of another router, not in relayd, and the MR500 does not use that driver. The proposed fix is [openwrt/openwrt#27949](https://github.com/openwrt/openwrt/pull/27949)
 
 ## Build it yourself
 
 [Build instructions](docs/BUILD.md) start from the official v25.12.7 tag. The [lock file](sources.lock.json) pins every source. The board ID is `tplink,mr500-v1-eu`. Firmware is limited to 15,872 KiB by the [protected layout](docs/HARDWARE-AND-GEOMETRY.md), which keeps this unit's factory data out of reach. Official OpenWrt images and the attended upgrade service do not support this profile. Keep signing keys private.
 
-The [RC1 records](releases/25.12.7-rc1/) hold checksums and build evidence of an earlier candidate, without the fixes made after 21 December.
+The [RC1 records](releases/25.12.7-rc1/) hold checksums and build evidence of an earlier candidate, without the fixes made after 21 December
 
 ## Credits
 
-[thezedt](https://github.com/thezedt/mr500v1-openwrt) for the MR500 work, [kristofer84](https://github.com/kristofer84/archer-mr600-openwrt) for the MR600 build kit, and the OpenWrt and mt76 authors. See the [full credits](docs/CREDITS-AND-PROVENANCE.md). The [read-only diagnostic](docs/DIAGNOSTIC.md) is separate from the firmware.
+[thezedt](https://github.com/thezedt/mr500v1-openwrt) for the MR500 work, [kristofer84](https://github.com/kristofer84/archer-mr600-openwrt) for the MR600 build kit, and the OpenWrt and mt76 authors. See the [full credits](docs/CREDITS-AND-PROVENANCE.md). The [read-only diagnostic](docs/DIAGNOSTIC.md) is separate from the firmware
 
 ## License
 
 Copyright 2026 Massimo Mazzariol, https://github.com/massimomazzariol/mr500-openwrt
 
-Project scripts and documentation are GPL-2.0-only. Files with their own notice, such as the GPL-2.0-or-later device tree, keep it. See [licenses and corresponding source](docs/LICENSING.md).
+Project scripts and documentation are GPL-2.0-only. Files with their own notice, such as the GPL-2.0-or-later device tree, keep it. See [licenses and corresponding source](docs/LICENSING.md)
