@@ -17,8 +17,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "6a55a4d3142c4ccf6da091fc8ca676ac01a1b0be825014e7d20f5f7dba335102",
-      "bytes": 5799,
+      "sha256": "0e857f4faca9f3681818af573feb1d2600cbe2695aa168f1fa8a2f3cea48723f",
+      "bytes": 6358,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -38,8 +38,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "93c0c406bbfea7c95111ed58a1c8a75caaf247fae97a7baf96d237410443b4c0",
-      "bytes": 13042,
+      "sha256": "5d9165f9b45a90dc056f7d4b96e882b0b52548d5f3c3001fe92556050db9a738",
+      "bytes": 13421,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -104,8 +104,8 @@
     },
     {
       "path": "docs/CREDITS-AND-PROVENANCE.md",
-      "sha256": "526cc70d99209ed3ef8307ab9babd737be4338cea24d7efee8d98ae61d7e6b12",
-      "bytes": 5653,
+      "sha256": "6c76becc4ac932124b577062eac83af6e0f25acfa560dc61a673a4721ca8014e",
+      "bytes": 5669,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "docs/ENHANCED.md",
-      "sha256": "9702916efe6351b1065767ad0d7f0acfb42898046f4197101949d5360fb85ae3",
-      "bytes": 9417,
+      "sha256": "2d931b23da2496a67cd0714019f15c7857874852d8824d182a2fabe6f3f8373f",
+      "bytes": 9465,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -128,8 +128,8 @@
     },
     {
       "path": "docs/HARDWARE-CHECKLIST.md",
-      "sha256": "f97fa1f60ce312b61b2c29a2e2450062bbf3bfc65dadedd578146d118f8e412e",
-      "bytes": 13316,
+      "sha256": "bf3c227ffad9b4f5529565b4a9a5a3daa3283c4ecc0aea89e9555f053f298c0a",
+      "bytes": 14071,
       "clearance": "Source candidate. Review required before publication."
     },
     {
@@ -279,20 +279,8 @@
     {
       "path": "profiles/optional/relayd-fixes/package-patches.json",
       "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "sha256": "eb97a4bcec680a08a5db02bd780c54cb3d21416fedd0c5c46510f73e70430aab",
-      "bytes": 1034
-    },
-    {
-      "path": "profiles/optional/relayd-fixes/patches/100-directed-arp-host-expiry.patch",
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "sha256": "70b3d4c00c8983e8a0e36fd049b04001ffe085e8b481fce12ff0e697c54ee532",
-      "bytes": 1814
-    },
-    {
-      "path": "profiles/optional/relayd-fixes/patches/110-dhcp-unicast-chaddr.patch",
-      "clearance": "Reviewed project-owned code/documentation/metadata or unchanged licensed third-party source; no OEM binary data",
-      "sha256": "7cd81147bafbb2b0542a0987a27fa35fe4de4aaadbce2ea77cee15cbe2323281",
-      "bytes": 1460
+      "sha256": "656025acb595a0c49cf94ec03980a2e09880be8fad14f9bfcd7716c9e5f13681",
+      "bytes": 268
     },
     {
       "path": "profiles/optional/relayd-fixes/relay-init.patch",
@@ -671,8 +659,8 @@
     },
     {
       "path": "scripts/test_prepare_source.py",
-      "sha256": "b1f0e0557498acbc1984d9b6f32fad5f43d068f3cc5ca518fefe6df3f6896a5a",
-      "bytes": 4630,
+      "sha256": "e09c0f9c62a3d654ac7f74f90b998715bea08dc6233a1a2babfb9861dbd7ed78",
+      "bytes": 4222,
       "clearance": "Source candidate. Review required before publication."
     },
     {

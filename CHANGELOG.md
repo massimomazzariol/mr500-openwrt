@@ -1,5 +1,9 @@
 # Release notes
 
+## relayd without local patches in ENHANCED
+
+The two relayd patches, openwrt/relayd#1 and #2, are gone and both pull requests are closed. With two repeaters in a row, the first patch stopped clients of the second one from getting an address. The fault they worked around is in the rt2x00 Wi-Fi driver of another router: see [openwrt/openwrt#27949](https://github.com/openwrt/openwrt/pull/27949). ENHANCED now builds the official relayd source. Only the `ipaddr_network` addition to its start script stays. UPSTREAM does not include relayd and is unchanged.
+
 ## Local LED behaviour for ENHANCED
 
 The LAN LED blinked with Wi-Fi traffic because it followed the whole LAN bridge, and the WAN LED stayed off on LTE. A new service, mr500-leds, restores the meaning in the TP-Link user guide: LAN for a connected cable, WAN for any active uplink and Wi-Fi for an active radio, all steady. On first boot the two unchanged board assignments are removed. Custom LED assignments are kept. UPSTREAM is unchanged. The [README](README.md) explains the reasons. On the router the service gave the expected states with an LTE session, an active Wi-Fi and no LAN cable. The LAN LED followed a cable link going up and down.
@@ -16,7 +20,7 @@ Without a SIM, netifd restarted the modem about every 12 seconds. Patch 005 make
 
 ## Local first-boot defaults for ENHANCED
 
-LTE now has route metric 20, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. dnsmasq answers from expired cache entries while refreshing them. The default host name is mr500v1 and umdns answers for mr500v1.local. Values already configured are kept. relayd accepts ipaddr_network, so the router stays reachable at its upstream address in repeater mode. The [profile guide](docs/ENHANCED.md) describes the standalone and repeater setups. Failover has not been tested yet. Archived images do not contain these defaults.
+LTE now has route metric 20, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. dnsmasq answers from expired cache entries while refreshing them. The default host name is mr500v1 and umdns answers for mr500v1.local. Values already configured are kept. relayd accepts ipaddr_network, so the router stays reachable at its upstream address in repeater mode. The [profile guide](docs/ENHANCED.md) describes the standalone and repeater setups. Failover was tested on 2026-12-26. Archived images do not contain these defaults.
 
 ## Local LTE recovery and status fixes for ENHANCED
 

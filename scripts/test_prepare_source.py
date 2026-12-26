@@ -35,6 +35,8 @@ class PackagePatches(unittest.TestCase):
                 ps.install_package_patches(root, profile)
                 for patch in manifest['patches']:
                     self.assertEqual(ps.digest(recipe / 'patches' / patch['file']), patch['sha256'])
+                with self.assertRaises(SystemExit):  # already present
+                    ps.install_package_patches(root, profile)
 
     def tree(self, version):
         tmp = pathlib.Path(tempfile.mkdtemp())
@@ -46,13 +48,11 @@ class PackagePatches(unittest.TestCase):
         (recipe / 'files').mkdir()
         hunk = (PROFILE / 'relay-init.patch').read_text().splitlines()[3:]
         (recipe / 'files/relay.init').write_text(''.join(x[1:] + '\n' for x in hunk if x[0] == ' '))
-        return tmp, recipe, manifest
+        return tmp, recipe
 
-    def test_installs_hash_checked_patches(self):
-        tmp, recipe, manifest = self.tree(json.loads((PROFILE / 'package-patches.json').read_text())['source_version'])
+    def test_installs_init_change(self):
+        tmp, recipe = self.tree(json.loads((PROFILE / 'package-patches.json').read_text())['source_version'])
         ps.install_package_patches(tmp, PROFILE)
-        for row in manifest['patches']:
-            self.assertEqual(ps.digest(recipe / 'patches' / row['file']), row['sha256'])
         self.assertIn('ipaddr_network', (recipe / 'files/relay.init').read_text())
 
     def test_relay_address_follows_network(self):
@@ -72,14 +72,7 @@ start() { local cfg=relay ipaddr="$STATIC"
             self.assertEqual(result.stdout.strip(), expected)
 
     def test_refuses_other_package_version(self):
-        tmp, _, _ = self.tree('0000000000000000000000000000000000000000')
-        with self.assertRaises(SystemExit):
-            ps.install_package_patches(tmp, PROFILE)
-
-    def test_refuses_existing_patch(self):
-        tmp, recipe, manifest = self.tree(json.loads((PROFILE / 'package-patches.json').read_text())['source_version'])
-        (recipe / 'patches').mkdir()
-        (recipe / 'patches' / manifest['patches'][0]['file']).write_text('other')
+        tmp, _ = self.tree('0000000000000000000000000000000000000000')
         with self.assertRaises(SystemExit):
             ps.install_package_patches(tmp, PROFILE)
 

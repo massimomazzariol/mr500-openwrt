@@ -41,7 +41,7 @@ See the [ENHANCED guide](docs/ENHANCED.md) for setup and limits.
 
 ## What works
 
-State on 25 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HARDWARE-CHECKLIST.md) has dates and limits for every item.
+State on 26 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HARDWARE-CHECKLIST.md) has dates and limits for every item.
 
 | Function | State |
 |---|---|
@@ -52,7 +52,7 @@ State on 25 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HAR
 | LTE with a real SIM | Works. Tested with one operator |
 | LTE reconnection after a stall | Worked once, on a real stall |
 | LEDs in ENHANCED | Work |
-| Switching between a main connection and LTE | Not tested yet |
+| Switching between a main connection and LTE | Worked once, within 10 seconds each way, for the router and its own network |
 | Long-term stability, full LTE speed, carrier aggregation | Not tested yet |
 | Factory image, return to the TP-Link firmware | Not tested |
 
@@ -84,7 +84,7 @@ Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that 
 | LAN, WAN and Wi-Fi LEDs | See [below](#leds-why-enhanced-differs-from-upstream) | Made here |
 | htop with temperatures | Shows the sensors of the router | htop 3.5.3, with a [patch made here](https://github.com/massimomazzariol/htop) |
 | `mr500v1.local` name, DNS answers during short outages | Easier access, fewer interruptions | umdns and dnsmasq from OpenWrt, configuration made here |
-| Repeater mode | OpenWrt images do not include it | relayd from OpenWrt, with local changes [under review](#wi-fi-repeater-and-relayd) |
+| Repeater mode | OpenWrt images do not include it | relayd from OpenWrt. Only its start script has an [addition made here](#wi-fi-repeater-and-relayd) |
 | iperf3 | Speed tests | From OpenWrt, unchanged |
 
 Patches are kept as separate files with their authors. See [full credits and commit numbers](docs/CREDITS-AND-PROVENANCE.md).
@@ -152,7 +152,9 @@ The modem uses the Fibocom profile added to OpenWrt in `71118d6522`. A settings-
 
 ## Wi-Fi repeater and relayd
 
-ENHANCED includes `relayd` for repeater mode, with two local patches proposed as [relayd#1](https://github.com/openwrt/relayd/pull/1) and [relayd#2](https://github.com/openwrt/relayd/pull/2). Neither is merged. In later tests with two repeaters in a row, the first patch stopped clients of the second repeater from getting an address. Both are being reviewed again and may be removed before a release.
+ENHANCED includes the `relayd` program from OpenWrt, unchanged, for repeater mode. Its start script has one addition, `ipaddr_network`, which keeps the router reachable at the address it gets from the main network. See the [setup](docs/ENHANCED.md#standalone-router-and-wi-fi-repeater).
+
+Earlier test images carried two relayd patches, [relayd#1](https://github.com/openwrt/relayd/pull/1) and [relayd#2](https://github.com/openwrt/relayd/pull/2). I removed them and closed both. The fault they worked around is in the rt2x00 Wi-Fi driver of another router, not in relayd, and the MR500 does not use that driver. The proposed fix is [openwrt/openwrt#27949](https://github.com/openwrt/openwrt/pull/27949).
 
 ## Build it yourself
 

@@ -4,7 +4,7 @@ Use the [matching image set](../releases/25.12.7-rc1/README.md). All functions b
 
 ## Standalone router and Wi-Fi repeater
 
-A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network. LTE was tested with a real SIM as the backup connection. The switch itself has not been tested yet.
+A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network. On 2026-12-26 LTE took over within 10 seconds when the Wi-Fi uplink went down, and traffic returned to it within 10 seconds. This covers the router and clients in its own subnet. Devices bridged by relayd use the upstream router as their gateway and do not switch.
 
 For a repeater, join the upstream Wi-Fi in *Network > Wireless > Scan*, name the new network `wwan` and assign it to the `lan` firewall zone. The LAN address must be in a different subnet from the upstream network. Then use a wired connection and run:
 
@@ -63,7 +63,7 @@ The first command reads the current selection. The second requests B3 and B20 an
 
 Watchcat uses restart_iface on @wwan0. The sample configuration sends IPv4 ICMP probes to 1.1.1.1 and 9.9.9.9 every minute with a 15-minute failure window and timer reset. No router reboot is configured. Change or disable probes in LuCI Services > Watchcat if the operator blocks ICMP, IPv6 alone is available or probing external hosts is unsuitable. Watchcat resolves the device only when it starts and falls back to default routing if wwan0 is not up yet. The interface hotplug script therefore restarts a running Watchcat on each wwan0 ifup, which also starts a new failure window. On 2026-12-25 it recovered one real LTE stall on the router. Recovery without another uplink has not been tested.
 
-Use htop for OS-reported meters and iperf3 for controlled throughput tests. No throughput server is enabled by this profile. The relayd patches target directed host-expiry ARP and unicast DHCP replies to chaddr. Configure a relay bridge explicitly when needed. Neither patch changes odhcpd.
+Use htop for OS-reported meters and iperf3 for controlled throughput tests. No throughput server is enabled by this profile. Configure a relay bridge explicitly when needed.
 
 ## Attribution and licensing
 

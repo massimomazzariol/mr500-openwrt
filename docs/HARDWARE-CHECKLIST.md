@@ -2,6 +2,17 @@
 
 Each section fixes the date, firmware and evidence for all its rows. PASS applies only to the named observation. Append new dated results without overwriting earlier trials.
 
+## 2026-12-26 · ENHANCED 25.12.7 with the official relayd program · repeater, real SIM
+
+The official relayd program from OpenWrt 25.12.7 replaced the patched one of the installed image. Nothing was flashed.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Official relayd | PASS for short tests | In use on the router. The two local patches are removed from the kit, and openwrt/relayd#1 and #2 are closed. |
+| Failover to LTE | PASS once | Wi-Fi uplink switched off: LTE within 10 seconds, ping 3 of 3. Covers the router and clients in its own subnet. |
+| Return to the Wi-Fi uplink | PASS once | Within 10 seconds. relayd removed its own routes. |
+| Uplink up without Internet access | NOT COVERED | LTE does not take over in this case. |
+
 ## 2026-12-20 · 25.12.6 r33311-981c978eff · one EU V1
 
 Evidence comes from the operator's physical trial with the [verified pair](../releases/25.12.6/SHA256SUMS). Linux 6.12.112, SquashFS and JFFS2. No live device access during the subsequent review.
