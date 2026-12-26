@@ -84,7 +84,7 @@ Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that 
 | LAN, WAN and Wi-Fi LEDs | See [below](#leds-why-enhanced-differs-from-upstream) | Made here |
 | htop with temperatures | Shows the sensors of the router | htop 3.5.3, with a [patch made here](https://github.com/massimomazzariol/htop) |
 | `mr500v1.local` name, DNS answers during short outages | Easier access, fewer interruptions | umdns and dnsmasq from OpenWrt, configuration made here |
-| Repeater mode | OpenWrt images do not include it | relayd from OpenWrt. Only its start script has an [addition made here](#wi-fi-repeater-and-relayd) |
+| Repeater mode | OpenWrt images do not include it | relayd from OpenWrt. Only its start script has an [addition made here](docs/ENHANCED.md#standalone-router-and-wi-fi-repeater) |
 | iperf3 | Speed tests | From OpenWrt, unchanged |
 
 Patches are kept as separate files with their authors. See [full credits and commit numbers](docs/CREDITS-AND-PROVENANCE.md)
@@ -149,12 +149,6 @@ Loading the initramfs image writes nothing to the flash: the image runs from RAM
 The same page sets the PDP type (IPv4, IPv6 or both) and the network mode. The username and password fields have no effect on this modem, so an APN that requires them does not connect. OpenWrt writes the APN and starts the data call. It does not change the modem firmware or its USB mode. SMS is not supported in LuCI.
 
 The modem uses the Fibocom profile added to OpenWrt in `71118d6522`. A settings-keeping upgrade from the `20261009` images moves their DHCP-based `wwan0` to `ncm`. Customized settings are left alone
-
-## Wi-Fi repeater and relayd
-
-ENHANCED includes the `relayd` program from OpenWrt, unchanged, for repeater mode. Its start script has one addition, `ipaddr_network`, which keeps the router reachable at the address it gets from the main network. See the [setup](docs/ENHANCED.md#standalone-router-and-wi-fi-repeater)
-
-Earlier test images carried two relayd patches, [relayd#1](https://github.com/openwrt/relayd/pull/1) and [relayd#2](https://github.com/openwrt/relayd/pull/2). I removed them and closed both. The fault they worked around is in the rt2x00 Wi-Fi driver of another router, not in relayd, and the MR500 does not use that driver. The proposed fix is [openwrt/openwrt#27949](https://github.com/openwrt/openwrt/pull/27949)
 
 ## Build it yourself
 
