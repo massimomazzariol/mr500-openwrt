@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 job='* * * * * /usr/sbin/mr500-lte sample'
 grep -Fqx "$job" /etc/crontabs/root 2>/dev/null || echo "$job" >> /etc/crontabs/root
+# One line per minute would push everything else out of the system log.
+[ "$(uci -q get system.@system[0].cronloglevel)" = 7 ] && uci set system.@system[0].cronloglevel='9'
 
 # Both uplinks default to metric 0. Prefer Ethernet WAN or a Wi-Fi client over LTE.
 [ "$(uci -q get network.wwan0.proto)" = ncm ] &&
@@ -29,5 +31,23 @@ if [ -f /etc/vnstat.conf ]; then
 	uci -q get vnstat.@vnstat[0].interface >/dev/null || uci -q add_list vnstat.@vnstat[0].interface='usb0'
 	sed -i -e 's|^;DatabaseDir .*|DatabaseDir "/etc/vnstat"|' -e 's|^;SaveInterval .*|SaveInterval 15|' /etc/vnstat.conf
 fi
+
+# Encrypted DNS: Quad9 only and switched off. Drop only the untouched package defaults, and only once: the heartbeat marks it.
+doh='https-dns-proxy.@https-dns-proxy'
+if [ "$(uci -q get https-dns-proxy.config.heartbeat_domain)" != - ] &&
+	[ "$(uci -q get $doh[0].resolver_url)" = 'https://cloudflare-dns.com/dns-query' ] &&
+	[ "$(uci -q get $doh[1].resolver_url)" = 'https://dns.google/dns-query' ]; then
+	uci delete $doh[1]
+	uci set $doh[0].resolver_url='https://dns.quad9.net/dns-query'
+	uci set $doh[0].bootstrap_dns='9.9.9.9,149.112.112.112,2620:fe::fe,2620:fe::9'
+	# No test query to the site of the package author after each start.
+	uci set https-dns-proxy.config.heartbeat_domain='-'
+	# Leave 853 open for phones with their own private DNS.
+	uci del_list https-dns-proxy.config.force_dns_port='853'
+	/etc/init.d/https-dns-proxy disable
+fi
+
+# LuCI tells browsers about new pages with the date of this file, which is the same in every build of a release.
+[ -f /lib/apk/db/installed ] && touch /lib/apk/db/installed
 
 exit 0

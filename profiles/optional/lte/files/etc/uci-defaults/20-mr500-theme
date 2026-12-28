@@ -1,0 +1,7 @@
+#!/bin/sh
+# Start with the Footstrap theme. It registers itself later, so an upgrade keeps the theme chosen since.
+uci -q get luci.themes.Footstrap >/dev/null || uci -q batch <<-EOT
+	set luci.main.mediaurlbase='/luci-static/footstrap'
+	commit luci
+EOT
+exit 0

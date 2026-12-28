@@ -83,6 +83,27 @@ at() {
     assert bands('auto').returncode == 0 and bands().stdout == '3\n20\n'
     assert (root/'calls').read_text().splitlines() == ['AT+GTACT=4,3,,103,120', 'AT+GTACT=4,3,,0']
 
+    # Messages work without a connection, wait for the modem and never pass on what sms_tool cannot handle.
+    (root/'up').write_text('false')
+    (root/'sms_tool').write_text(f'''#!/bin/sh
+shift 2; echo "$*" >> {d}/sms
+case "$1" in send) echo 'sms sent sucessfully: 1' ;; delete) echo 'Deleted message 3' ;; *) echo reply ;; esac
+''')
+    (root/'sms_tool').chmod(0o755)
+    def sms(*args):
+        (root/'sms').write_text('')
+        result = subprocess.run(['sh', 'test', *args], cwd=d, env=env, capture_output=True, text=True)
+        return result.returncode, (root/'sms').read_text().strip()
+    for args, expected in [
+        (['sms'], (0, '-j -f %Y-%m-%d %H:%M recv')), (['sms', 'delete', '3'], (0, 'delete 3')), (['sms', 'delete', 'all'], (2, '')),
+        (['sms', 'send', '+391234567890', 'Hello $(x) *'], (0, 'send 391234567890 Hello $(x) *')), (['sms', 'send', '4915', 'INFO'], (0, 'send 4915 INFO')),
+        (['sms', 'send', '3912345678', 'x'], (2, '')), (['sms', 'send', '4915', 'x' * 161], (2, '')), (['sms', 'send', '4915\n-D', 'x'], (2, '')),
+        (['sms', 'other'], (2, '')), (['ussd', '*123#'], (0, 'ussd *123#')), (['ussd', '-D'], (2, ''))]:
+        assert sms(*args) == expected, (args, sms(*args))
+    with (root/'mr500-at.lock').open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        assert sms('sms') == (1, '')
+
 hook = (files / 'etc/hotplug.d/iface/10-tplink-mr500-4g-led').read_text()
 for iface, action, running, expected in [
     ('wwan0', 'ifup', 0, ['running', 'restart']), ('wwan0', 'ifup', 1, ['running']),
@@ -95,12 +116,29 @@ for iface, action, running, expected in [
         subprocess.run(['sh', '-c', hook.replace('/etc/init.d/watchcat', str(stub)).replace('/usr/sbin/mr500-lte', 'true')],
                        env={'PATH': '/usr/bin:/bin', 'INTERFACE': iface, 'ACTION': action})
         assert Path(d, 'calls').read_text().split() == expected, (iface, action, running)
+# The network closed the connection: reconnect. Not after a stop or restart on purpose, nor right after a failed start.
+hook = (files / 'etc/hotplug.d/iface/90-mr500-lte').read_text().replace('sleep 5', '').replace('/var/run/mr500-lte.reconnect &', '$0.lock')
+for iface, action, carrier, uptime, expected in [
+    ('wwan0_4', 'ifdown', '0', '14400', 'wwan0'), ('wwan0_4', 'ifdown', '1', '14400', ''), ('wwan0_4', 'ifdown', '0', '9', ''),
+    ('wwan0_4', 'ifdown', '0', '', ''), ('wwan0_4', 'ifup', '0', '14400', ''), ('wwan0', 'ifdown', '0', '14400', '')]:
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, 'sys/class/net/usb0').mkdir(parents=True)
+        Path(d, 'sys/class/net/usb0/carrier').write_text(carrier + '\n')
+        for name, body in [('ubus', 'echo status'), ('logger', ':'), ('ifup', f'echo "$1" >> {d}/calls'),
+                           ('jsonfilter', f'case "$4" in *l3_device) echo usb0 ;; *) echo {uptime} ;; esac')]:
+            Path(d, name).write_text('#!/bin/sh\n' + body + '\n')
+            Path(d, name).chmod(0o755)
+        Path(d, 'calls').touch()
+        subprocess.run(['sh', '-c', hook.replace('/sys/class/', d + '/sys/class/'), d + '/hook'],
+                       env={'PATH': d + ':/usr/bin:/bin', 'INTERFACE': iface, 'ACTION': action})
+        assert Path(d, 'calls').read_text().strip() == expected, (iface, action, carrier, uptime)
 defaults = (files / 'etc/uci-defaults/95-mr500-status').read_text()
 metric, dns = "set network.wwan0.metric=20", "set dhcp.@dnsmasq[0].extraconftext=use-stale-cache"
 name = "set system.@system[0].hostname=mr500v1"
 clean = {'network.wwan0.proto': 'ncm', 'dhcp.@dnsmasq[0]': 'dnsmasq', 'system.@system[0].hostname': 'OpenWrt'}
 for config, expected in [
     (clean, [metric, dns, name]),
+    ({'system.@system[0].cronloglevel': '7'}, ['set system.@system[0].cronloglevel=9']), ({'system.@system[0].cronloglevel': '5'}, []),
     (clean | {'network.wwan0.metric': '5', 'dhcp.@dnsmasq[0].extraconftext': 'custom',
               'system.@system[0].hostname': 'custom'}, []),
     (clean | {'network.wwan0.proto': 'dhcp'}, [dns, name]), ({}, [])]:
@@ -134,6 +172,27 @@ for config, before, after, expected in [
         subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron').replace('/etc/vnstat.conf', d + '/vnstat.conf')],
                        env={'PATH': d + ':/usr/bin:/bin'}, check=True)
         assert Path(d, 'calls').read_text().splitlines() == expected and Path(d, 'vnstat.conf').read_text() == after
+doh = 'https-dns-proxy.@https-dns-proxy'
+stock = {doh + '[0].resolver_url': 'https://cloudflare-dns.com/dns-query', doh + '[1].resolver_url': 'https://dns.google/dns-query'}
+for config, expected in [
+    (stock, [f'delete {doh}[1]', f'set {doh}[0].resolver_url=https://dns.quad9.net/dns-query',
+             f'set {doh}[0].bootstrap_dns=9.9.9.9,149.112.112.112,2620:fe::fe,2620:fe::9',
+             'set https-dns-proxy.config.heartbeat_domain=-', 'del_list https-dns-proxy.config.force_dns_port=853', 'service disable']),
+    ({doh + '[0].resolver_url': stock[doh + '[0].resolver_url']}, []),
+    (stock | {'https-dns-proxy.config.heartbeat_domain': '-'}, []),  # Chosen again by the user after the first boot.
+    ({doh + '[0].resolver_url': 'https://dns.quad9.net/dns-query'}, [])]:
+    with tempfile.TemporaryDirectory() as d:
+        for key, value in config.items():
+            Path(d, key).write_text(value)
+        for stub, body in [('uci', f'[ "$1" != -q ] || shift\ncase "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac'),
+                           ('proxy', f'echo "service $*" >> {d}/calls')]:
+            Path(d, stub).write_text('#!/bin/sh\n' + body + '\n')
+            Path(d, stub).chmod(0o755)
+        Path(d, 'calls').touch()
+        subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron').replace('/etc/init.d/https-dns-proxy', d + '/proxy')],
+                       env={'PATH': d + ':/usr/bin:/bin'}, check=True)
+        # A provider chosen by the user survives an upgrade.
+        assert Path(d, 'calls').read_text().splitlines() == expected, config
 board = {'system.led_lan.sysfs': 'white:lan', 'system.led_lan.dev': 'br-lan',
          'system.led_wan.sysfs': 'white:wan', 'system.led_wan.dev': 'wan'}
 for config, expected in [
@@ -149,6 +208,19 @@ for config, expected in [
         subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron')],
                        env={'PATH': d + ':/usr/bin:/bin'}, check=True)
         assert Path(d, 'calls').read_text().splitlines() == expected, config
+
+# The WPS/RESET button: WPS below three seconds, defaults from ten, nothing between.
+button = (files / 'etc/rc.button/reset').read_text()
+for action, seen, status, expected in [('pressed', 0, 10, ''), ('released', 0, 0, 'wps'), ('released', 2, 0, 'wps'),
+                                       ('released', 3, 0, ''), ('released', 9, 0, ''), ('released', 10, 0, 'factoryreset -y reboot')]:
+    with tempfile.TemporaryDirectory() as d:
+        for name, body in [('wps', 'echo wps'), ('factoryreset', 'echo factoryreset $*'), ('reboot', 'echo reboot')]:
+            Path(d, name).write_text(f'#!/bin/sh\n{body} >> {d}/calls\n')
+            Path(d, name).chmod(0o755)
+        Path(d, 'calls').touch()
+        script = button.replace('/etc/rc.wps/40-wps_ap', d + '/wps').replace('/dev/console', '/dev/null').replace('reboot &', 'reboot')
+        done = subprocess.run(['sh', '-c', script], env={'PATH': d + ':/usr/bin:/bin', 'ACTION': action, 'SEEN': str(seen)})
+        assert (done.returncode, ' '.join(Path(d, 'calls').read_text().split())) == (status, expected), (action, seen)
 
 leds = (files / 'usr/sbin/mr500-leds').read_text()
 subprocess.run(['sh', '-n', str(files / 'etc/init.d/mr500-leds')], check=True)
@@ -166,7 +238,9 @@ for carriers, ipv4, ipv6, custom, expected in [
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         paths = {f'sys/class/net/{port}/carrier': carriers.get(port, '') for port in ('lan1', 'lan2', 'lan3')}
-        paths['sys/class/ieee80211/phy1/device/net/phy1-ap0/carrier'] = carriers.get('wifi', '')
+        paths['sys/class/ieee80211/phy1/device/net/phy1-ap0/carrier'] = paths['sys/class/net/phy1-ap0/carrier'] = carriers.get('wifi', '')
+        for device in ('lan1', 'lan2', 'lan3', 'usb0', 'phy1-ap0'):
+            paths |= {f'sys/class/net/{device}/statistics/{way}_bytes': '5000000000' for way in ('rx', 'tx')}
         paths |= {'proc/net/route': ipv4, 'proc/net/ipv6_route': ipv6}
         for name in ('lan', 'wan', 'wlan'):
             paths[f'sys/class/leds/white:{name}/brightness'] = '-'
@@ -181,4 +255,13 @@ for carriers, ipv4, ipv6, custom, expected in [
         subprocess.run(['sh', '-c', source], env={'PATH': d + ':/usr/bin:/bin'}, check=True)
         state = ''.join((root/f'sys/class/leds/white:{name}/brightness').read_text().strip() for name in ('lan', 'wan', 'wlan'))
         assert state == expected, (carriers, state)
-print('PASS: LTE parser, lock contention, band selection and reset, Watchcat rebind, offline state, signal history, first-boot defaults, LEDs')
+        # Two seconds of traffic on the SIM: nothing for chatter, a calm blink, then a faster one, and steady again.
+        if ipv4 != lte or custom:
+            continue
+        count = root/'sys/class/net/usb0/statistics/rx_bytes'
+        look = f'echo $(cat {d}/sys/class/leds/white:wan/trigger {d}/sys/class/leds/white:wan/delay_on 2>/dev/null)'
+        steps = f'{look}; set -- $more; [ $# -gt 0 ] || exit 0; echo $1 > {count}; shift; more=$*'
+        source = 'more="5000010000 5000060000 5009000000 5009000000"\n' + source.replace('exit 0', steps)
+        seen = subprocess.run(['sh', '-c', source], env={'PATH': d + ':/usr/bin:/bin'}, check=True, capture_output=True, text=True)
+        assert seen.stdout.splitlines() == ['none', 'none', 'timer 920', 'timer 250', 'none 250'], seen.stdout
+print('PASS: LTE parser, lock contention, messages, band selection and reset, Watchcat rebind, reconnection, offline state, signal history, first-boot defaults, LEDs')

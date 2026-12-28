@@ -1,30 +1,27 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# LAN, WAN and WLAN LEDs as the TP-Link user guide describes them. A kernel netdev
-# trigger follows one device only, so it cannot cover three LAN ports or any uplink.
+# LAN, WAN and WLAN LEDs: lit while connected, as in the TP-Link user guide, with a short
+# calm blink for real traffic. A kernel netdev trigger follows one device only and blinks
+# for every packet, so the background chatter of a home network never lets it rest.
 [ "$(cat /tmp/sysinfo/board_name)" = tplink,mr500-v1-eu ] || exit 1
 ports=$(jsonfilter -i /etc/board.json -e '@.network.lan.ports[*]')
 overrides=$(uci -q show system)
 zero=00000000
+# KB/s: background traffic stays well below the first, a video or a download exceeds the second.
+some=10 much=1000
 
-led() {
-	path=/sys/class/leds/white:$1
-	[ -d "$path" ] || return 0
-	case "$overrides" in *".sysfs='white:$1'"*) return 0 ;; esac
-	echo none > "$path/trigger"
-	echo "$2" > "$path/brightness"
-}
 # Reading the carrier of a disabled interface fails and counts as no link.
 linked() {
-	for file; do
+	for dev; do
 		carrier=
-		{ read -r carrier < "$file"; } 2>/dev/null
+		{ read -r carrier < "/sys/class/net/$dev/carrier"; } 2>/dev/null
 		[ "$carrier" = 1 ] && return 0
 	done
 	return 1
 }
+# Leaves the device of the preferred default route in $dev.
 online() {
-	while read -r _ target _ _ _ _ _ mask _; do
+	while read -r dev target _ _ _ _ _ mask _; do
 		[ "$target$mask" = $zero$zero ] && return 0
 	done < /proc/net/route
 	[ -e /proc/net/ipv6_route ] || return 1
@@ -33,12 +30,35 @@ online() {
 	done < /proc/net/ipv6_route
 	return 1
 }
+# led NAME off|on DEVICE...
+led() {
+	name=$1 look=$2 path=/sys/class/leds/white:$1 sum=0
+	shift 2
+	[ -d "$path" ] || return 0
+	case "$overrides" in *".sysfs='white:$name'"*) return 0 ;; esac
+	for dev; do
+		for way in rx tx; do
+			count=0
+			{ read -r count < "/sys/class/net/$dev/statistics/${way}_bytes"; } 2>/dev/null
+			sum=$((sum + count))
+		done
+	done
+	eval "speed=\$(((sum - \${sum_$name:-$sum}) / 2048)) before=\$look_$name sum_$name=$sum"
+	[ $look = on ] && [ $speed -ge $some ] && look=920
+	[ $look = 920 ] && [ $speed -ge $much ] && look=250
+	[ "$before" = $look ] && return 0
+	eval "look_$name=$look"
+	case $look in
+		off) echo none > "$path/trigger"; echo 0 > "$path/brightness" ;;
+		on) echo none > "$path/trigger"; echo 1 > "$path/brightness" ;;
+		*) echo timer > "$path/trigger"; echo 80 > "$path/delay_off"; echo $look > "$path/delay_on" ;;
+	esac
+}
 
-lan=
-for port in $ports; do lan="$lan /sys/class/net/$port/carrier"; done
 while :; do
-	linked $lan && led lan 1 || led lan 0
-	online && led wan 1 || led wan 0
-	linked /sys/class/ieee80211/phy*/device/net/*/carrier && led wlan 1 || led wlan 0
+	wifi=$(ls -d /sys/class/ieee80211/phy*/device/net/* 2>/dev/null | sed 's|.*/||' | sort -u)
+	linked $ports && led lan on $ports || led lan off
+	online && led wan on "$dev" || led wan off
+	linked $wifi && led wlan on $wifi || led wlan off
 	sleep 2
 done

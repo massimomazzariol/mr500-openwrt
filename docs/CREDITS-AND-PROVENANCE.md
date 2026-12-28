@@ -10,6 +10,8 @@ Local MR500 device-support commit `e2c6be5bee0626b10c485ec995a5cc93ae1f3248`, by
 
 The optional `relayd-fixes` profile adds the `ipaddr_network` option to the OpenWrt start script of relayd, by Massimo Mazzariol. The relayd source is unchanged. relayd is GPL-2.0. Images built before 26 December 2026 also carried the commits proposed as openwrt/relayd#1 and #2, which are now closed.
 
+The fastfetch recipe is by Valeriy Kosikhin, from openwrt/packages#27949 at `0ea013babd1d`, unchanged apart from its folder. fastfetch is MIT, by Linus Dierheim, Carter Li and contributors. Drop the copy once the pinned packages feed has it.
+
 Patch 004 backports three OpenWrt main commits by Felix Fietkau to the hostapd package: `a6969351a7bf`, `e7cf46369be4` and `df70de353d96`. Drop it once the pinned release contains them. Patch 005 is local work.
 
 Patch 0303 is mt76 commit `7474835fe8a89d3a4f17dfbf7d1ae07b4aa095a6` by Facundo Karanik as an unchanged GitHub `.patch` file. Drop it once the pinned mt76 contains it.
@@ -18,7 +20,7 @@ Local work includes the protected layout, image and DTB validation, frozen artif
 
 ## December 2026 review
 
-The native device patches and seed at project revision `7c17d187325be5306b68cdd5b9e2766a7246fc78` match the 25.12.6 producer receipt. The producer additionally set kernel build user and domain to builder and buildhost. RC1 records those values directly in the seed. The [baseline checksums](../releases/25.12.6/SHA256SUMS) identify the private release artifacts. This comparison does not establish a byte-identical cold rebuild.
+The native device patches and seed at project revision `7c17d187325be5306b68cdd5b9e2766a7246fc78` match the 25.12.6 producer receipt. The producer additionally set kernel build user and domain to builder and buildhost. RC1 records those values directly in the seed. The [baseline checksums](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.6/SHA256SUMS) identify the private release artifacts. This comparison does not establish a byte-identical cold rebuild.
 
 [thezedt at 6040243](https://github.com/thezedt/mr500v1-openwrt/tree/6040243) documents CA, patched 3ginfo-lite, ModemBand and intermittent status refresh failures. Concurrent AT access is a possible cause. [Collaboration issue 5](https://github.com/thezedt/mr500v1-openwrt/issues/5) had no replies on 2026-12-21. [kristofer84 at abe63ff](https://github.com/kristofer84/archer-mr600-openwrt/tree/abe63ff) provides an MR600 build kit, installation guide and unattended modem preparation with DHCP. Its GPLv2 repository is a design reference. Its writable calibration policy, templates and modem assumptions are unsuitable for this MR500 baseline. No scripts or binaries from either reference were imported.
 

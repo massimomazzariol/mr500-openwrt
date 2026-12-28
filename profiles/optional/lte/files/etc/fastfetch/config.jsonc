@@ -1,0 +1,19 @@
+{
+	"modules": [
+		"title",
+		"separator",
+		"os",
+		"host",
+		"kernel",
+		"uptime",
+		"packages",
+		"shell",
+		{ "type": "command", "key": "CPU", "text": "sed -n 's/^system type.*: \\(.*\\) ver.*/\\1/p' /proc/cpuinfo" },
+		{ "type": "command", "key": "Wi-Fi temperature", "text": "cat /sys/class/ieee80211/phy1/hwmon*/temp1_input | sed 's/...$/ °C/'" },
+		"loadavg",
+		"memory",
+		{ "type": "disk", "folders": "/overlay", "key": "Settings storage" },
+		"break",
+		"colors"
+	]
+}

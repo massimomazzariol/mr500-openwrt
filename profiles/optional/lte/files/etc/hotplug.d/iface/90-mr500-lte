@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Some networks close the SIM connection every few hours. Connect again at once: watchcat needs 15 minutes.
+[ "$ACTION" = ifdown ] && [ "$INTERFACE" = wwan0_4 ] || exit 0
+
+(
+	flock -n 9 || exit 0
+	sleep 5
+	status=$(ubus call network.interface.wwan0 status)
+	device=$(jsonfilter -s "$status" -e '@.l3_device')
+	uptime=$(jsonfilter -s "$status" -e '@.uptime')
+	# Only a lost link: not a stop or restart on purpose, and not a connection that fails right away (watchcat retries that).
+	[ "$(cat "/sys/class/net/${device:-none}/carrier" 2>/dev/null)" = 0 ] && [ "${uptime:-0}" -ge 120 ] || exit 0
+	logger -t mr500-lte 'the network closed the SIM connection, connecting again'
+	ifup wwan0
+) 9>/var/run/mr500-lte.reconnect &

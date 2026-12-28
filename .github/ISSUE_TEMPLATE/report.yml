@@ -1,0 +1,52 @@
+name: Test result or problem
+description: Tell what worked and what did not on your Archer MR500
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good results help as much as bad ones.
+        **Remove serial numbers, IMEI, SIM and phone numbers, MAC addresses, Wi-Fi names and passwords first.**
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware version
+      description: On the label under the router
+      placeholder: Archer MR500(EU) Ver 1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: Version installed
+      options:
+        - UPSTREAM
+        - ENHANCED
+        - Built by me
+        - None, still on the TP-Link firmware
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Release
+      placeholder: v25.12.7
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Mobile operator and country
+      description: Only for LTE
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead. For a good result, list what you tried
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Output of `logread` or of the serial console, with personal data removed
+      render: text

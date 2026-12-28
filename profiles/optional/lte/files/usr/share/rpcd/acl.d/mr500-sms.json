@@ -1,0 +1,17 @@
+{
+	"mr500-sms": {
+		"description": "Read, send and delete SMS and use USSD codes",
+		"read": {
+			"cgi-io": ["exec"],
+			"file": { "/usr/sbin/mr500-lte sms": ["exec"] },
+			"ubus": { "file": ["exec"] }
+		},
+		"write": {
+			"file": {
+				"/usr/sbin/mr500-lte sms delete *": ["exec"],
+				"/usr/sbin/mr500-lte sms send *": ["exec"],
+				"/usr/sbin/mr500-lte ussd *": ["exec"]
+			}
+		}
+	}
+}

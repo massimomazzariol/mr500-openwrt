@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Search for Wi-Fi networks in the background. A search briefly drops wireless clients, so nobody has to wait connected.
+umask 077
+out=/var/run/mr500-scan
+exec 9>"$out.lock"
+flock -n 9 || exit 0
+rm -f "$out"
+(
+	sleep 1
+	for radio in radio0 radio1; do
+		printf '%s ' "$radio"
+		ubus -S -t 30 call iwinfo scan "{\"device\":\"$radio\"}" || echo '{}'
+	done > "$out.new"
+	mv "$out.new" "$out"
+) >/dev/null 2>&1 </dev/null &

@@ -1,29 +1,33 @@
 # ENHANCED operation and limits
 
-Use the [matching image set](../releases/25.12.7-rc1/README.md). All functions below are experimental. A clean configuration is assumed. Back up settings first. Retaining configuration can preserve an old Watchcat rule or an obsolete LED assignment. Check those before enabling LTE. The standalone feed contains packages, while the firmware also installs the integration files.
+Use the ENHANCED files of the [release](https://github.com/massimomazzariol/mr500-openwrt/releases). All functions below are experimental. A clean configuration is assumed. Back up settings first. Retaining configuration can preserve an old Watchcat rule or an obsolete LED assignment. Check those before enabling LTE.
 
 ## Standalone router and Wi-Fi repeater
 
-A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network. On 2026-12-26 LTE took over within 10 seconds when the Wi-Fi uplink went down, and traffic returned to it within 10 seconds. This covers the router and clients in its own subnet. Devices bridged by relayd use the upstream router as their gateway and do not switch.
+A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network.
 
-For a repeater, join the upstream Wi-Fi in *Network > Wireless > Scan*, name the new network `wwan` and assign it to the `lan` firewall zone. The LAN address must be in a different subnet from the upstream network. Then use a wired connection and run:
+*Network > Quick setup* switches between the four uses described in the [README](../README.md#quick-setup). It edits the normal OpenWrt configuration, so every value stays visible in the other LuCI pages:
 
-```sh
-uci set network.repeater=interface
-uci set network.repeater.proto='relay'
-uci add_list network.repeater.network='lan'
-uci add_list network.repeater.network='wwan'
-uci set network.repeater.ipaddr_network='wwan'
-uci add_list umdns.@umdns[0].network='wwan'
-uci add_list firewall.@zone[0].network='repeater'
-uci set dhcp.lan.ignore='1'
-uci set network.wwan0.auto='0'
-uci commit
-service watchcat disable
-reboot
-```
+| Setting | With SIM backup | Wi-Fi only | SIM only | Extend the home network |
+|---|---|---|---|---|
+| Wi-Fi client (`wwan`) | On, `wan` zone, metric 10 | On, `wan` zone, metric 10 | Off | On, `lan` zone |
+| SIM (`wwan0`) | On, metric 20 | Off | On, metric 20 | Unchanged |
+| DHCP server on the LAN | On | On | On | Off |
+| relayd bridge (`network.repeater`) | Off | Off | Off | On |
+| `mr500-uplink` service | On | On | Off | Off |
+| umdns name | LAN | LAN | LAN | LAN and `wwan` |
 
-Check first that `firewall.@zone[0]` is the `lan` zone. Clients then receive addresses and usually DNS from the upstream router, so the local DNS cache does not affect them. `ipaddr_network` is a local addition to the relayd init script: it passes the current address of `wwan` to relayd, so LAN clients can reach the router at that address. The changes to `dhcp.lan`, `wwan0` and Watchcat stop the second DHCP server, the LTE connection attempts and the LTE recovery. This bridge relays IPv4 only. To manage the router afterwards, use `mr500v1.local`, the address it receives from the upstream network or a static address in the LAN subnet.
+In all four, one access point per radio gets the chosen name and password. WPA2/WPA3 mixed mode is set unless a secure mode is already in use. The page first saves a backup in `/root/before-quick-setup.tar.gz`, then applies everything in one step and restarts, without the timed rollback of LuCI: the address of the browser changes in most cases, so that rollback would undo every change. Restore it with `sysupgrade -r /root/before-quick-setup.tar.gz` and a restart. It holds passwords and a new run overwrites it.
+
+OpenWrt stops the access points of a radio while the Wi-Fi client on that radio searches for its network. This is by design: both must share one channel. Without more, devices on that band would lose the Wi-Fi together with the uplink. The service `mr500-uplink` runs in the two choices with a joined Wi-Fi, marked by the option `mr500_watch` on its interface. Every five seconds it looks at the uplink:
+
+- The Wi-Fi link is gone for two rounds: it pauses the Wi-Fi client, and OpenWrt turns the access point on again. It then looks for the network every 30 seconds without stopping the access point, and joins when it hears it. After failed attempts, for example with a changed password, it waits longer each time, up to ten minutes.
+- The link is up but the addresses in `watchcat.lte.pinghosts` do not answer three times: if they answer through the SIM, it adds a default route with metric 1 through `usb0`. Six good answers through the Wi-Fi remove it.
+- The way out changed: it clears the connection table, so that devices reconnect at once instead of waiting for a timeout.
+
+It writes nothing to the configuration, and its messages are in the system log. It watches IPv4 only. An Ethernet WAN keeps metric 0 and always comes first, even without Internet behind it.
+
+In the bridge, clients receive addresses and DNS from the upstream router and use it as their gateway, so there is no LTE backup for them and the local DNS cache is not used. relayd relays IPv4 only. `ipaddr_network` is a local addition to the relayd init script: it passes the current address of `wwan` to relayd, so LAN clients can reach the router at that address or at `mr500v1.local`. If the upstream Wi-Fi is gone, use a static address in the LAN subnet and a cable.
 
 Flow offload stays disabled. Do not combine it with SQM. The hardware engine of the MT7621 only forwards between Ethernet ports: the kernel driver refuses flows that leave through the USB modem, and the Wi-Fi drivers of this board do not support the wireless path (WED). It can help only with an Ethernet WAN, which has not been measured here. Software offload can be tried by hand with an Ethernet WAN or a fast LTE link.
 
@@ -34,6 +38,36 @@ netifd and comgt-ncm remain responsible for the data connection. The native Fibo
 On interface events and once per minute via cron, sms-tool reads GTCCINFO and GTCAINFO. LuCI Status > Overview and the LEDs consume the same sample. `mr500-lte status` prints timestamp, radio state, primary band, secondary band, RSRP in dBm, RSRQ in dB and SINR in dB. A dash means unavailable. Check the timestamp before relying on the sample. The cache is in volatile storage. It excludes cell, subscriber and modem identifiers.
 
 LuCI rates RSRP, RSRQ and SINR with the LTE limits of the [Teltonika recommendations](https://wiki.teltonika-networks.com/view/Mobile_Signal_Strength_Recommendations). They are a general guide, not limits of this modem. One sample every five minutes is kept for the 24-hour charts, in RAM, so the charts start empty after a restart.
+
+## Encrypted DNS
+
+https-dns-proxy sends the DNS requests to [Quad9](https://quad9.net/privacy/policy/) over HTTPS. It is installed but switched off. Turn it on in *Services > HTTPS DNS Proxy*, or run:
+
+```sh
+service https-dns-proxy enable
+service https-dns-proxy start
+nslookup -type=txt proto.on.quad9.net 127.0.0.1
+```
+
+The last command must answer `doh`. The operator can no longer read the DNS requests, but it still sees the addresses you connect to and often the site name. Quad9 sees the requests, says it does not record IP addresses, and blocks known malicious sites. Another provider can be chosen in LuCI.
+
+While it is on, `force_dns` also redirects LAN clients that ask another DNS server on port 53. Port 853 is left open, so a phone with its own private DNS keeps working. The package's test query to its author's site after each start is switched off. In repeater mode clients use the DNS of the upstream router, and the redirect has not been tested there.
+
+If Quad9 cannot be reached, names stop resolving until the service is stopped. After a restart of the service, stopping it can leave `127.0.0.1#5053` in the dnsmasq servers. Names still resolved in that state.
+
+A settings backup does not contain the on or off state of the service. After restoring one on a clean installation, run the two commands above again, or the router itself cannot resolve names.
+
+## SMS and USSD
+
+`mr500-lte sms` prints the messages on the SIM, `sms send NUMBER TEXT` sends one, `sms delete INDEX` deletes one and `ussd CODE` sends a code. *Network > SMS and USSD* uses these commands. They take the same lock as the connection setup and give up after five seconds when the modem is busy, for example while it searches for a network. sms-tool prints Latin-1 letters and has no euro sign: the page corrects both. It cannot send accents or messages in several parts.
+
+## WireGuard, SQM and Wi-Fi schedule
+
+All three come from OpenWrt and do nothing until configured.
+
+- WireGuard: *Network > Interfaces > Add new interface*, protocol *WireGuard VPN*
+- SQM: *Network > SQM QoS*. Set the interface of the uplink and speeds a little below the real ones. Speeds over LTE change, so test them. SQM uses the processor for every packet
+- Wi-Fi schedule: *Services > WiFi Schedule*. It turns both radios off, which also drops a joined Wi-Fi. With the SIM as backup the router stays online
 
 ## SIM data usage
 
@@ -67,7 +101,11 @@ The first command reads the current selection. The second requests B3 and B20 an
 
 ## Recovery and diagnostics
 
+When the network closes the SIM connection, `/etc/hotplug.d/iface/90-mr500-lte` connects again after five seconds. It leaves alone an interface stopped or restarted on purpose, and a connection that was up for less than two minutes. Watchcat handles the other cases.
+
 Watchcat uses restart_iface on @wwan0. The sample configuration sends IPv4 ICMP probes to 1.1.1.1 and 9.9.9.9 every minute with a 15-minute failure window and timer reset. No router reboot is configured. Change or disable probes in LuCI Services > Watchcat if the operator blocks ICMP, IPv6 alone is available or probing external hosts is unsuitable. Watchcat resolves the device only when it starts and falls back to default routing if wwan0 is not up yet. The interface hotplug script therefore restarts a running Watchcat on each wwan0 ifup, which also starts a new failure window. On 2026-12-25 it recovered one real LTE stall on the router. Recovery without another uplink has not been tested.
+
+At login `fastfetch` shows a summary of the system in place of the OpenWrt banner and of the table of `apk` commands. Its lines are in `/etc/fastfetch/config.jsonc`. To turn it off, run `touch /etc/profile.d/fastfetch.hush`. To see the table again, remove `/etc/profile.d/apk-cheatsheet.hush`.
 
 Use htop for OS-reported meters and iperf3 for controlled throughput tests. No throughput server is enabled by this profile. Configure a relay bridge explicitly when needed.
 
@@ -75,4 +113,4 @@ Use htop for OS-reported meters and iperf3 for controlled throughput tests. No t
 
 The [thezedt FG621 observations](https://github.com/thezedt/mr500v1-openwrt/tree/6040243/lte-advanced/usr_share) informed the field positions, measurement conversions, secondary-carrier state and band numbering. The sampler, locking, status display and LED policy are local implementations. The [kristofer84 build kit](https://github.com/kristofer84/archer-mr600-openwrt/tree/abe63ff/build-kit) informed the repeatable build and unattended connection review. No third-party firmware, helper packages, calibration templates or MR600 port assignments were imported.
 
-Feed recipes declare Apache-2.0 for sms-tool and the two additional LuCI applications/protocols, GPL-2.0 for relayd and Watchcat, GPL-2.0-or-later for htop and comgt, BSD-3-Clause for iperf3, MIT for ncurses and GCC runtime exceptions for libatomic. Keep lm-sensors' GPL/LGPL notices and both the sysfsutils command GPL and library LGPL notices. The NCM patch follows comgt licensing. Local integration code follows the project license. A complete corresponding-source and binary notice bundle remains required before public release.
+The Wi-Fi schedule recipe names the PRPL license, with a permissive text in its LICENSE file, and wireguard-tools and sqm-scripts are GPL-2.0. Other feed recipes declare Apache-2.0 for sms-tool, the two additional LuCI applications/protocols and the Footstrap theme, GPL-2.0 for relayd and Watchcat, GPL-2.0-or-later for htop and comgt, BSD-3-Clause for iperf3, MIT for fastfetch, MIT for ncurses and GCC runtime exceptions for libatomic. Keep lm-sensors' GPL/LGPL notices and both the sysfsutils command GPL and library LGPL notices. The NCM patch follows comgt licensing. Local integration code follows the project license. The corresponding source and the notices are attached to each release.

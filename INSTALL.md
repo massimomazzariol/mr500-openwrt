@@ -1,6 +1,6 @@
 # Installation and recovery
 
-One MR500 EU V1 was installed on 2026-12-20 using the 25.12.6 initramfs and sysupgrade pair. This is a record of that path. The factory container has no stock updater qualification. No recovery from a failed NOR write has been demonstrated. Keep a working serial console, known-good RAM image, independent backups and stable power available. Do not start if any prerequisite is missing.
+One MR500 EU V1 was installed on 2026-12-20 with an initramfs and sysupgrade pair of this port, then on 25.12.6. Every later update, 25.12.7 included, was installed over the network with `sysupgrade`. The first installation has not been repeated with 25.12.7. Installing from the TP-Link web page was never tested. No recovery from a failed NOR write has been demonstrated. Keep a working serial console, known-good RAM image, independent backups and stable power available. Do not start if any prerequisite is missing.
 
 ## Before changing flash
 

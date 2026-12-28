@@ -1,0 +1,31 @@
+{
+	"mr500-setup": {
+		"description": "Choose how the MR500 reaches the Internet",
+		"read": {
+			"file": {
+				"/var/run/mr500-scan": ["read"],
+				"/var/run/mr500-uplink": ["read"],
+				"/tmp/run/mr500-uplink": ["read"],
+				"/tmp/run/mr500-scan": ["read"]
+			},
+			"ubus": {
+				"file": ["read"],
+				"network.interface": ["dump"],
+				"uci": ["changes", "get"]
+			},
+			"uci": ["dhcp", "firewall", "network", "umdns", "wireless"]
+		},
+		"write": {
+			"file": {
+				"/sbin/reboot -d 1": ["exec"],
+				"/usr/sbin/mr500-scan": ["exec"],
+				"/sbin/sysupgrade --create-backup /root/before-quick-setup.tar.gz": ["exec"]
+			},
+			"ubus": {
+				"file": ["exec"],
+				"uci": ["add", "apply", "delete", "revert", "set"]
+			},
+			"uci": ["dhcp", "firewall", "network", "umdns", "wireless"]
+		}
+	}
+}

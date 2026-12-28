@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# The button is labelled WPS/RESET: a short press opens WPS, ten seconds restore the defaults.
+# OpenWrt restarts on a short press and resets after five seconds, too easy to do when looking for WPS.
+case "$ACTION" in
+pressed)
+	# Ask for a "timeout" event after ten seconds.
+	exit 10
+;;
+timeout)
+	# The power LED blinks fast: release to reset.
+	. /etc/diag.sh
+	set_state failsafe
+;;
+released)
+	if [ "$SEEN" -ge 10 ]; then
+		echo "FACTORY RESET" > /dev/console
+		factoryreset -y && reboot &
+	elif [ "$SEEN" -lt 3 ]; then
+		/etc/rc.wps/40-wps_ap
+	fi
+;;
+esac
+exit 0

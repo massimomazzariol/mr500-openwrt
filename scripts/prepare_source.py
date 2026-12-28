@@ -32,7 +32,7 @@ def copy_lte_files(tree):
     shutil.copytree(OPTIONAL / 'lte/files', overlay, dirs_exist_ok=True)
     overlay.chmod(0o755)
     for path in overlay.rglob('*'):
-        path.chmod(0o755 if path.is_dir() or path.name in ('mr500-lte', 'mr500-leds') else 0o644)
+        path.chmod(0o755 if path.is_dir() or path.name in ('mr500-lte', 'mr500-leds', 'mr500-scan', 'mr500-uplink', 'reset') else 0o644)
 
 
 def install_package_patches(tree, profile):

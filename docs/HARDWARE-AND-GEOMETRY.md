@@ -47,7 +47,7 @@ board policy must be checked on a full build and again on hardware.
 
 The test unit has XM25QH128A NOR. The two radio NVMEM cells start at offsets 0 and 0x8000 within radio. The romfile MAC cell at 0xf100 supplies GMAC0 and 2.4 GHz, with offsets +1 for WAN and -1 for 5 GHz. Verify addresses privately. MT7530 ports 1-3 are lan1-lan3. GMAC1 uses PHY4 for WAN. Validate physical ordering and DSA VLAN filtering on isolated clients.
 
-Active-low LEDs use GPIO 6 for power, 16 for WLAN (phy1tpt), 8 for WAN, 15 for LAN (br-lan), 13/14/10 for signal bars and 18 for the mobile link. Link state cannot establish CA. GPIO 3 emits KEY_WLAN and 4 emits KEY_RESTART. No dedicated WPS key is declared. Check rc.button and boot-time failsafe behavior on hardware.
+Active-low LEDs use GPIO 6 for power, 16 for WLAN (phy1tpt), 8 for WAN, 15 for LAN (br-lan), 13/14/10 for signal bars and 18 for the mobile link. Link state cannot establish CA. GPIO 3 is WIFI ON/OFF and emits KEY_RFKILL, handled by rc.button/rfkill. GPIO 4 is WPS/RESET and emits KEY_RESTART. ENHANCED replaces rc.button/reset to start WPS on a short press. Check rc.button and boot-time failsafe behavior on hardware.
 
 The 25.12.7 configuration selects nft-offload and crypto-hw-eip93. Module selection proves neither hardware activity nor a speedup. Test software flow offload separately from Ethernet PPE, leave both off for SQM measurements and check queue counters. USB NCM traffic needs independent tests. Use kernel crypto driver counters before attributing any benefit to EIP93.
 

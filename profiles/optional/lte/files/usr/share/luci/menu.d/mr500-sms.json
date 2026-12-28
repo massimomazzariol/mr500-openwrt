@@ -1,0 +1,14 @@
+{
+	"admin/network/mr500-sms": {
+		"title": "SMS and USSD",
+		"order": 2,
+		"action": {
+			"type": "view",
+			"path": "mr500/sms"
+		},
+		"depends": {
+			"acl": [ "mr500-sms" ],
+			"uci": { "network": { "wwan0": true } }
+		}
+	}
+}

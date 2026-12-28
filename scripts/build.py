@@ -20,7 +20,9 @@ if not args.preflight_only:
   for line in (D/'profiles'/profile/'seed.config').read_text().splitlines():
    if line.startswith('CONFIG_') and line not in resolved:
     raise SystemExit('Missing configuration: ' + line)
- subprocess.run(['make',f'-j{args.jobs}','V=s'],cwd=tree,env=env,check=True)
+ # Host tools and toolchain first: on a new tree a parallel build of everything can race on their folders.
+ for goal in [['tools/install'],['toolchain/install'],[]]:
+  subprocess.run(['make',f'-j{args.jobs}','V=s',*goal],cwd=tree,env=env,check=True)
  for suffix in ['initramfs-kernel','squashfs-factory','squashfs-sysupgrade']:
   p, = (tree/'bin/targets/ramips/mt7621').glob(f'*tplink_mr500-v1-eu-{suffix}.bin')
   subprocess.run(['python3',str(D/'scripts/validate_image.py'),str(p),'--unsquashfs',str(tree/'staging_dir/host/bin/unsquashfs4')],check=True)

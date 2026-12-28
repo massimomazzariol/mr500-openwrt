@@ -15,6 +15,7 @@ receipt = json.loads((tree/'source-revision.json').read_text())
 lock = json.loads((Path(__file__).resolve().parents[1]/'sources.lock.json').read_text())
 info = json.loads((target/'profiles.json').read_text())
 if (info['version_number'] != lock['base_tag'][1:] or info['version_code'] != lock['base_version']
+        or info['linux_kernel']['vermagic'] != lock['kernel_vermagic']
         or receipt['base_revision'] != lock['base_revision'] or receipt['feeds'] != lock['feeds']):
     sys.exit('Release metadata mismatch')
 images = info['profiles']['tplink_mr500-v1-eu']['images']
@@ -22,7 +23,7 @@ if sorted(i['type'] for i in images) != ['factory','kernel','sysupgrade']:
     sys.exit('Incomplete image set')
 manifest, = target.glob('*tplink_mr500-v1-eu.manifest')
 packages = {line.split()[0] for line in manifest.read_text().splitlines()}
-required = {'htop','libsensors5','watchcat','luci-app-watchcat','sms-tool','iperf3','relayd','luci-proto-relay','umdns','vnstat2'}
+required = {'htop','libsensors5','watchcat','luci-app-watchcat','sms-tool','iperf3','relayd','luci-proto-relay','umdns','vnstat2','luci-app-https-dns-proxy','luci-theme-footstrap','wpad-mbedtls','luci-app-sqm','luci-app-wifischedule','luci-proto-wireguard','fastfetch'}
 if not {'luci-ssl','luci-proto-ncm','comgt-ncm','kmod-mt7615e','kmod-mt7603'} <= packages or 'modemmanager' in packages:
     sys.exit('Incorrect base package set')
 enhanced = 'lte' in receipt['profiles']

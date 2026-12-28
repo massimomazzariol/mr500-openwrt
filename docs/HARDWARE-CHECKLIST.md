@@ -2,6 +2,49 @@
 
 Each section fixes the date, firmware and evidence for all its rows. PASS applies only to the named observation. Append new dated results without overwriting earlier trials.
 
+## 2026-12-28 · v25.12.7, the two release images · clean and with settings, real SIM
+
+Installed from a wired PC, UPSTREAM first (`sysupgrade` SHA256 starts with 23eec15e), then ENHANCED (71b2affc). Each one was checked two to three minutes after its start.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| UPSTREAM, clean | PASS | 171 packages, no kernel errors. SIM ping 5/5, DNS, HTTPS, LuCI, an address for the wired PC, both access points on air. No Wi-Fi client was tried. |
+| ENHANCED, clean | PASS | The same with 228 packages. Metric 20 on the SIM, encrypted DNS off, summary at login. |
+| ENHANCED with the saved settings | PASS | Repeater, SIM, both access points, two Wi-Fi clients and traffic totals back. Encrypted DNS had to be turned on again by hand. |
+| UPSTREAM with the settings of ENHANCED | FAIL | Wi-Fi and DNS did not start, because UPSTREAM has no WPS and no encrypted DNS. A reset fixed it. Do not keep the settings in this direction. |
+| Clean state | NOTE | UPSTREAM was cleaned with `firstboot`, ENHANCED was installed with `sysupgrade -n`. |
+| SSH from the network of the home router | NOTE | It timed out through one TIM router: its Wi-Fi lost TCP packets marked AF21, as SSH marks them, on the way to other Wi-Fi devices. The same packets reached that router and the Internet. A cable, or the Wi-Fi of the MR500, works. |
+| The two initramfs images, long use | NOT TESTED | |
+
+## 2026-12-28 · ENHANCED candidate of 28 December · repeater, real SIM
+
+Installed over the network with settings kept (`sysupgrade` SHA256 starts with c176db6e). Extra logs were running on the router for these checks. They are not part of the images.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Sysupgrade with settings | PASS once | All settings kept, no kernel errors. |
+| First hours | PASS for 5.5 hours | No restart, at least 25 MB of memory free with the extra logs. 408 checks about every 45 seconds: 21 single missed answers, never two in a row for the Internet. |
+| Kernel fingerprint | PASS | Same as the official release. `apk add --simulate` accepted `kmod-tun` and `openvpn-mbedtls` from the official server. Nothing was installed. |
+| SIM connection closed by the operator | PASS | Two tests on the router, back in 16 seconds. Later two real cases, the second one back in 18 seconds. |
+| Beacons of the joined Wi-Fi | NOTE | 346 losses reported in one hour, then none. The link stayed up. Cause unknown. |
+| SMS page | PASS for reading | The SIM had no messages. Sending, USSD, accents and long messages not tried. |
+| WPS, WIFI ON/OFF and reset buttons, WireGuard, SQM, Wi-Fi hours | NOT TESTED | |
+
+## 2026-12-26 · encrypted DNS and LTE only · real SIM
+
+https-dns-proxy was added by hand to the running ENHANCED system. For the LTE-only test the router was restarted with the Wi-Fi client and relayd off. An OpenWrt router on a temporary 2.4 GHz network was the client.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Encrypted DNS | PASS | Quad9 answered `doh`. The proxy uses about 3 MB of RAM and restarts by itself after a kill. |
+| Encrypted DNS after a restart | PASS | Active about one minute after boot as a repeater, within 51 seconds on LTE only. |
+| Clock two years behind | PASS | Names resolved and NTP corrected the clock within 2 seconds. |
+| LTE as the only uplink from boot | PASS for 5 minutes | Connected within 51 seconds. Ping 5/5 from the router. |
+| Client on LTE only | PASS | Address by DHCP, ping 10/10, two HTTPS sites and LuCI opened. |
+| DNS redirect for clients | PASS | A request sent to 8.8.8.8 was answered by Quad9 through the proxy. |
+| Service stopped | PASS | Three names resolved with the operator DNS, also with the leftover entry described in the guide. |
+| First-boot defaults from the image, LTE only for hours, no signal at boot | NOT TESTED | |
+
 ## 2026-12-26 · ENHANCED with the new LuCI pages and vnStat · repeater, real SIM
 
 Installed over Wi-Fi with settings kept (`sysupgrade` SHA256 starts with 311ba9ba). Checked about two minutes after the first boot.
@@ -29,6 +72,38 @@ Base (`sysupgrade` SHA256 starts with 28863429) was installed first, then ENHANC
 | ENHANCED: wired client through relayd | PASS | The PC got an address from the main network and reached the Internet over the cable. |
 | Clean install, recovery, buttons, long-term stability | NOT TESTED | Required before a release. |
 
+## 2026-12-26 · Quick setup, the four choices · real SIM
+
+The function of the page produced the settings from the real configuration of the router. A script saved them and restarted the router after each one, then restored the original configuration. A second router was the 2.4 GHz client. The page itself was filled in and submitted in a browser against a simulated router, with the LuCI files of the image.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Wi-Fi with the SIM as backup | PASS once | Internet 33 seconds after boot, through the Wi-Fi. Client connected, DHCP server on. |
+| Same, Wi-Fi link lost | PASS for the router, FAIL for the 2.4 GHz client | The router was on LTE at the next check, within 6 seconds. The client lost the access point of that radio and came back with the uplink, about 15 seconds after it returned. |
+| Own access point on the other band meanwhile | NOT CONFIRMED | The driver kept reporting 5 GHz as active. No 5 GHz client was available. The mirrored case worked in an earlier test: uplink missing on 5 GHz, 2.4 GHz client connected throughout. |
+| Wi-Fi only | PASS once | SIM connection absent, Internet through the Wi-Fi. Watchcat logs that wwan0 is missing and does nothing. |
+| Extend the home network | PASS once | relayd running, DHCP server off, client connected. |
+| SIM only | PASS once | Internet through LTE 34 seconds after boot, both access points on, no Wi-Fi client. |
+| Kernel errors in the four runs | None | |
+| Wi-Fi scan from the page | PASS | About 5 seconds on 5 GHz and 10 on 2.4 GHz, while the router was in use. |
+| Failed backup, refused settings, other changes waiting | PASS, simulated | Nothing is changed and there is no restart. |
+| Page used on a clean installation of the router | NOT TESTED | Simulated only. |
+
+## 2026-12-26 · Loss of the joined Wi-Fi with the mr500-uplink service · real SIM
+
+"Wi-Fi with the SIM as backup" on 2.4 GHz, with a second router as the 2.4 GHz client. It checked its address, the router, the Internet and the encrypted DNS about every two seconds, and reconnected as a new device about every 80 seconds. The first run found two faults, fixed before the second: the gateway of the SIM was read from the wrong place, and a reconnected Wi-Fi was still treated as paused.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Joined Wi-Fi without Internet | FAIL, then PASS once | A firewall rule cut the Internet behind the Wi-Fi. Client back after 14 seconds, same address. |
+| Internet back | PASS once | Return to the Wi-Fi after 26 seconds of good answers. |
+| Wi-Fi link lost | PASS twice | Client back after 5 and 9 seconds with the same address, on the access point of the same radio. |
+| Joined Wi-Fi present but refusing the password | FAIL, then PASS once | Own access point on, with breaks of about 15 seconds for each attempt. Each pause is longer. |
+| Address and encrypted DNS for a device that connects during an outage | PASS | In all outages of the second run. |
+| `mr500v1.local` for the client | PASS | Resolved before, during and after the outages. |
+| Network that is really off the air for a long time | NOT TESTED | The search was checked apart: a missing name is not taken for a present one. The complete case ran in a simulation. |
+| 5 GHz clients, joined Wi-Fi on 5 GHz, open calls and downloads, weeks of use | NOT TESTED | |
+
 ## 2026-12-26 · ENHANCED with files changed on the running system · repeater, real SIM
 
 These changes are part of the next build, which has not been flashed.
@@ -49,13 +124,13 @@ The official relayd program from OpenWrt 25.12.7 replaced the patched one of the
 | Check | Result | Observation and limit |
 |---|---|---|
 | Official relayd | PASS for short tests | In use on the router. The two local patches are removed from the kit, and openwrt/relayd#1 and #2 are closed. |
-| Failover to LTE | PASS once | Wi-Fi uplink switched off: LTE within 10 seconds, ping 3 of 3. Covers the router and clients in its own subnet. |
+| Failover to LTE | PASS once | Wi-Fi uplink switched off: LTE within 10 seconds, ping 3 of 3. Measured on the router only. A later test showed that clients on the radio of the uplink lose the access point, see below. |
 | Return to the Wi-Fi uplink | PASS once | Within 10 seconds. relayd removed its own routes. |
 | Uplink up without Internet access | NOT COVERED | LTE does not take over in this case. |
 
 ## 2026-12-20 · 25.12.6 r33311-981c978eff · one EU V1
 
-Evidence comes from the operator's physical trial with the [verified pair](../releases/25.12.6/SHA256SUMS). Linux 6.12.112, SquashFS and JFFS2. No live device access during the subsequent review.
+Evidence comes from the operator's physical trial with the [verified pair](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.6/SHA256SUMS). Linux 6.12.112, SquashFS and JFFS2. No live device access during the subsequent review.
 
 | Check | Result | Observation and limit |
 |---|---|---|
@@ -88,20 +163,20 @@ Evidence comes from the operator's physical trial with the [verified pair](../re
 |---|---|---|
 | Source and layout | PASS | Official tag, five feed HEADs, device patches and formatter dry run matched |
 | MT7663 | PARTIAL | Verified mt76 archive and patch series. Compare idle and loaded values on hardware |
-| UPSTREAM build | PASS | [RC1 metadata](../releases/25.12.7-rc1/) records three image checks, DTB, compatibility 2.0 and rejected invalid fixtures |
+| UPSTREAM build | PASS | [RC1 metadata](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.7-rc1/) records three image checks, DTB, compatibility 2.0 and rejected invalid fixtures |
 | Physical sysupgrade | NOT TESTED | Test image acceptance, retention and cold boot separately |
 | relayd | PARTIAL | Patched APK built on 708a76fa. Blobs match historical main.c e0d2b1a9 and dhcp.c c98e522f. Repeat DHCP chaddr and directed ARP expiry tests separately from odhcpd |
 | htop | PARTIAL | Host builds with and without libsensors. MIPS/musl APK installed offline and printed 3.5.3 under QEMU. Real display, fault transitions and RSS pending |
-| ENHANCED firmware | PASS | [Three validated images](../releases/25.12.7-rc1/enhanced/validation.json), 185 packages, matching DTB, both root filesystems and embedded initramfs checked |
+| ENHANCED firmware | PASS | [Three validated images](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.7-rc1/enhanced/validation.json), 185 packages, matching DTB, both root filesystems and embedded initramfs checked |
 | ENHANCED feed | PASS | 15 APK checksums and signed index verified. Nine-package predecessor also installed offline |
 | Radio control | PARTIAL | Synthetic CA, RSRP, band and contention tests passed. No live modem, LED, Watchcat or LuCI exercise |
 | Physical memory and CPU | NOT TESTED | Measure peak RSS and available RAM during concurrent LTE, AP and management use |
 | Physical matrix above | NOT TESTED | Repeat every row on the new firmware |
 | Collaboration | PARTIAL | Issue 5 open without replies. relayd PRs 1 and 2 open without submitted reviews |
 | Upstream | PARTIAL | Separate board and driver changes. Mainline rebase and hardware evidence pending |
-| Baseline validator | PASS | [QEMU fixtures](../releases/25.12.7-rc1/REVIEW.md) accepted both profiles at compatibility 2.0 without force. Live state unverified |
+| Baseline validator | PASS | [QEMU fixtures](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.7-rc1/REVIEW.md) accepted both profiles at compatibility 2.0 without force. Live state unverified |
 | AT coordination | PARTIAL | MIPS contention and native missing-device results match expectations. Live attach and recovery pending |
-| License inventory | PASS | [185 APK entries](../releases/25.12.7-rc1/packages.json), source mapping and four unchanged firmware blobs checked offline |
+| License inventory | PASS | [185 APK entries](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.7-rc1/packages.json), source mapping and four unchanged firmware blobs checked offline |
 | Publication | BLOCKED | Source and notices staged locally. Final distribution review and explicit approval required |
 
 ## 2026-12-21 · RC1 test preparation
@@ -110,7 +185,7 @@ Evidence comes from the operator's physical trial with the [verified pair](../re
 |---|---|---|
 | Historical emulator retention | PASS | Compared 13 full archives against read-only source volumes and rechecked SHA256 before retirement. Private receipts cover 203747 regular files. All 15 other volumes and their attachment counts were preserved. No emulator restore trial. |
 | Live 25.12.6 preflight | NOT TESTED | Verify wired access, board name, release, compatibility 2.0, flash map, available RAM and overlay. Save a private configuration backup before staging an image. |
-| UPSTREAM 25.12.7 RC1 | NOT TESTED | Verify the copied sysupgrade digest and run the live validation described in the [upgrade review](../releases/25.12.7-rc1/REVIEW.md). Stop on disagreement. Check cold boot, retained settings and MT7663 readings after the separate upgrade step. |
+| UPSTREAM 25.12.7 RC1 | NOT TESTED | Verify the copied sysupgrade digest and run the live validation described in the [upgrade review](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.7-rc1/REVIEW.md). Stop on disagreement. Check cold boot, retained settings and MT7663 readings after the separate upgrade step. |
 | ENHANCED 25.12.7 RC1 | NOT TESTED | Record UPSTREAM results first. Repeat validation against the running system before installation. Check LTE, LED, AT contention and recovery separately. |
 
 ## 2026-12-21 · ENHANCED 25.12.7 MT7663E width test
@@ -156,7 +231,7 @@ One Italian operator, no PIN, weak signal. The LED service was copied to the run
 | Signal | Weak | RSRP between -120 and -125 dBm, one bar. |
 | Watchcat on a real stall | PASS once | After almost two hours LTE stopped passing traffic while still connected. Watchcat restarted it after 15 minutes and it was back in 9 seconds. The cause of the stall is unknown. |
 | LAN LED | PASS | Off without a LAN link. On about one second after the link came up, off within two seconds. |
-| WAN and Wi-Fi LEDs | PASS | Steady with an active uplink and an active radio. The operator confirmed it by eye. |
+| WAN and Wi-Fi LEDs | PASS | Steady with an active uplink and an active radio. The operator confirmed it by eye. The blink for traffic, added on 27 December 2026, was read from the LED driver at both speeds. |
 | Power, 4G and signal LEDs | PASS | Matched the software state. 4G+ blinking was not seen. |
 | Failover to LTE and back, long-term stability, carrier aggregation | NOT TESTED | Required before a release. |
 

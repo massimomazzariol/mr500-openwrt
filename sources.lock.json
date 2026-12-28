@@ -1,5 +1,6 @@
 {
   "base_tag": "v25.12.7",
+  "kernel_vermagic": "056a353a2942e6b1168b526f60e3c1e1",
   "base_revision": "9b2171e9c4934faed2e074f9075c26686b55b505",
   "base_version": "r33553-be3d18fc70",
   "source_url": "https://git.openwrt.org/openwrt/openwrt.git",

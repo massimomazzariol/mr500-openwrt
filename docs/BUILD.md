@@ -10,6 +10,8 @@ python3 scripts/build.py --tree /absolute/new-build/openwrt --preflight-only
 python3 scripts/build.py --tree /absolute/new-build/openwrt --jobs 2
 ```
 
+The seed takes `ALL_KMODS`, `BUILDBOT`, `DEVEL` and no `KALLSYMS` from the official release. With them the kernel gets the fingerprint stored as `kernel_vermagic` in `sources.lock.json`, and the kernel packages of the official server install on the image. All kernel modules are built, so the first build takes longer. The developer archives that `BUILDBOT` also turns on (LLVM, SDK, Image Builder, toolchain) are off: they do not change the kernel. Attended Sysupgrade and `owut` are off too, because the OpenWrt upgrade server does not know this router. `archive_profile.py` refuses another fingerprint.
+
 The UPSTREAM seed includes LuCI with HTTPS, as in official release images. Add optional profiles with `--with`, once per profile:
 
 ```sh
@@ -28,12 +30,14 @@ Package-signing private keys are not part of this repository and must be generat
 
 The kernel seed sets builder and buildhost to keep host identifiers out of the version string. The 25.12.7 feed index reports recursive Kconfig dependencies for unselected dnsdist variants, luci-app-weechat, knot-resolver, snort3 and openappid. The build checks every requested seed assignment after defconfig. Investigate these feed diagnostics before enabling any affected package.
 
-The upstream base is the [stable release](https://github.com/openwrt/openwrt/tree/v25.12.7). RC1 is our port revision. Start with the unextended UPSTREAM build above. Archive its three images before generating ENHANCED in the same Linux tree. The tree must contain patch 005. Prepare a new one if it is older. Both profiles use identical file names.
+The upstream base is the [stable release](https://github.com/openwrt/openwrt/tree/v25.12.7). Start with the unextended UPSTREAM build above. Archive its three images before generating ENHANCED in the same Linux tree. The tree must contain patch 005. Prepare a new one if it is older. Both profiles use identical file names.
 
 ```sh
 tree=/absolute/new-build/openwrt
 python3 scripts/archive_profile.py "$tree" /absolute/releases/UPSTREAM
 python3 scripts/test_lte.py
+python3 scripts/test_uplink.py
+node scripts/test_setup.js
 python3 scripts/enhance.py "$tree"
 python3 scripts/build.py --tree "$tree" --jobs 10
 python3 scripts/archive_profile.py "$tree" /absolute/releases/ENHANCED
@@ -41,18 +45,4 @@ python3 scripts/archive_profile.py "$tree" /absolute/releases/ENHANCED
 
 The archive paths must be new. The conversion saves .config.upstream and changes the NCM recipe, package patches, root overlay and source receipt. Run it once on a dedicated UPSTREAM tree. A saved .config alone cannot revert the recipe changes. For an incremental ENHANCED rebuild after editing the overlay, update the tree overlay using copy_lte_files from prepare_source.py before building. Do not apply a clean target between profiles.
 
-Installed htop uses libsensors when initialization succeeds and direct hwmon otherwise. The 15 standalone APKs correspond to the 14 manifest additions plus the modified comgt-ncm. Collect them from bin/packages/mipsel_24kc and bin/targets/ramips/mt7621/packages. Use the same build key to sign the index with apk mkndx. Keep the key private. The LTE overlay is part of the firmware and is not installed by adding APKs alone.
-
-Keep the working tree, dl, staging_dir and build_dir together on native Linux storage. Reuse unchanged builds incrementally. Share only hash-verified downloads between revisions. Save the resolved configuration, package manifest, version, feeds, source patches, corresponding source, license notices, public keys and SHA256SUMS before changing profile. Keep one current work tree per active ABI. Retire temporary duplicates only after matching the archived digest. Never prune signing keys, calibration backups or hardware-tested artifacts.
-
-## First release (OpenWrt main snapshot)
-
-The `experimental-upstream-20261009` images were built on OpenWrt `main` at `bb6df54d9d` (`r36880`). To restore that exact source from its corresponding-source bundle, check out the `archive/snapshot-r36880` branch and follow its `docs/BUILD.md`. The checksums of those images remain in this branch:
-
-```sh
-sha256sum -c releases/upstream-20261009/SHA256SUMS
-python3 scripts/test_validator.py path/to/openwrt-ramips-mt7621-tplink_mr500-v1-eu-squashfs-factory.bin
-python3 scripts/validate_image.py path/to/image.bin --unsquashfs /path/to/unsquashfs
-```
-
-Run the checksum command in the image asset directory, using the repository manifest's absolute path if needed. None of these commands writes hardware.
+Installed htop uses libsensors when initialization succeeds and direct hwmon otherwise. Keep the working tree, dl, staging_dir and build_dir together on native Linux storage. Reuse unchanged builds incrementally. Share only hash-verified downloads between revisions. Save the resolved configuration, package manifest, version, feeds, source patches, corresponding source, license notices, public keys and SHA256SUMS before changing profile. Keep one current work tree per active ABI. Retire temporary duplicates only after matching the archived digest. Never prune signing keys, calibration backups or hardware-tested artifacts.

@@ -34,7 +34,7 @@ index 0000000000..b18e6904a9
 +		wlan {
 +			label = "wlan";
 +			gpios = <&gpio 3 GPIO_ACTIVE_LOW>;
-+			linux,code = <KEY_WLAN>;
++			linux,code = <KEY_RFKILL>;
 +		};
 +
 +		reset {
