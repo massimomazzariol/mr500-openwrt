@@ -8,8 +8,8 @@ Installed from a wired PC, UPSTREAM first (`sysupgrade` SHA256 starts with 23eec
 
 | Check | Result | Observation and limit |
 |---|---|---|
-| UPSTREAM, clean | PASS | 171 packages, no kernel errors. SIM ping 5/5, DNS, HTTPS, LuCI, an address for the wired PC, both access points on air. No Wi-Fi client was tried. |
-| ENHANCED, clean | PASS | The same with 228 packages. Metric 20 on the SIM, encrypted DNS off, summary at login. |
+| UPSTREAM, clean | PASS | 171 packages, no crash or flash error in the kernel log. SIM ping 5/5, DNS, HTTPS, LuCI, an address for the wired PC, both access points on air. No Wi-Fi client was tried. |
+| ENHANCED, clean | PASS | The same with 228 packages. The kernel log has no entry at error level, read after the settings came back. Metric 20 on the SIM, encrypted DNS off, summary at login. |
 | ENHANCED with the saved settings | PASS | Repeater, SIM, both access points, two Wi-Fi clients and traffic totals back. Encrypted DNS had to be turned on again by hand. |
 | UPSTREAM with the settings of ENHANCED | FAIL | Wi-Fi and DNS did not start, because UPSTREAM has no WPS and no encrypted DNS. A reset fixed it. Do not keep the settings in this direction. |
 | Clean state | NOTE | UPSTREAM was cleaned with `firstboot`, ENHANCED was installed with `sysupgrade -n`. |
