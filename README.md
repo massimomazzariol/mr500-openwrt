@@ -70,7 +70,7 @@ State on 28 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HAR
 | Boot from flash, settings kept after an upgrade | Works |
 | Gigabit Ethernet, SSH, LuCI | Works |
 | 5 GHz and 2.4 GHz access points, WPA2 and WPA3 | Works |
-| Access point and Wi-Fi client on the same radio (repeater) | Works on 2.4 GHz |
+| Access point and Wi-Fi client on the same radio (repeater) | Works on 2.4 GHz, with a [known fault](#known-fault) when the joined Wi-Fi drops |
 | LTE with a real SIM | Works. Tested with one operator |
 | LTE reconnection after a stall | Worked once, on a real stall |
 | LTE reconnection after the operator closes the connection | Works. Two tests and two real cases, back within about 20 seconds |
@@ -82,6 +82,12 @@ State on 28 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HAR
 | SIM as the backup of a Wi-Fi, for the router and its devices | Works in two test runs, back within about 15 seconds. See [Quick setup](#quick-setup) |
 | Long-term stability, full LTE speed, carrier aggregation | Not tested yet |
 | Installation from the TP-Link web page, return to the TP-Link firmware | Not tested |
+
+### Known fault
+
+When the joined Wi-Fi drops the router for a few seconds, devices on the access point of the same radio can stay without network for several minutes, even after the link is back. It was seen once on 28 December 2026 in *Extend the home network*: the link returned in 6 seconds, the devices after 4 to 11 minutes. Turning the Wi-Fi of a device off and on should bring it back sooner
+
+The code involved is the same in official OpenWrt 25.12.7, so both versions have it. The [fix from OpenWrt main](https://github.com/openwrt/openwrt/commit/282560ecfa379dd83a9906edd616adf158282604) is in the source of this repository and passed the [test in a virtual machine](docs/HARDWARE-CHECKLIST.md). It is not in the v25.12.7 images. The next release will have it, after a test on the router. With *SIM only* no Wi-Fi is joined, so it does not apply
 
 ## What was changed and where it comes from
 
@@ -97,6 +103,7 @@ Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that 
 | Wi-Fi temperature | The MT7663 sensor always read zero | Taken from Linux mt76, by Ahmed Naseef |
 | 5 GHz broadcast and multicast stall | Broadcast stopped until the radio was restarted | Taken from mt76, by Facundo Karanik |
 | Repeater access point stays silent | An access point added while the radio was a Wi-Fi client never came on air | Taken from OpenWrt main, three changes by Felix Fietkau |
+| Devices cut off after a short loss of the joined Wi-Fi | See the [known fault](#known-fault). In the source, not in the v25.12.7 images | Taken from OpenWrt main, by Felix Fietkau |
 | 5 GHz client limited to 80 MHz | The router could not join a network that also offers 160 MHz | Made here |
 | Kernel settings of the official release | Kernel modules from the official server install only on a kernel with the same settings | Taken from the official 25.12.7 build |
 | Waiting for a SIM | Without a SIM the modem was restarted about every 12 seconds | Made here |
@@ -223,7 +230,7 @@ To extend a home network choose *Wi-Fi only* first. When the page shows it as co
 - When the joined Wi-Fi returns, the router goes back to it by itself. The own Wi-Fi can drop for some seconds on the band in use
 - In *Extend the home network*, a device that moves from the home router to this one can get a new address. Use a cable for a device that needs a fixed one
 - A network that blocks ping looks like one without Internet, so the SIM is used there
-- An Ethernet cable in the WAN port always comes before Wi-Fi and SIM
+- An Ethernet cable in the WAN port always comes before Wi-Fi and SIM. If the cable connection is up but has no Internet behind it, the router does not change to the SIM
 - If something goes wrong, a cable in a LAN port reaches the router in the first three choices. The previous configuration is kept in `/root/before-quick-setup.tar.gz`
 - A router with a setup that the page does not fully recognize is left alone, and the page says why
 
@@ -274,6 +281,8 @@ With ENHANCED, [Quick setup](#quick-setup) does this for you. By hand:
 The same page sets the PDP type (IPv4, IPv6 or both) and the network mode. The username and password fields have no effect on this modem, so an APN that requires them does not connect. OpenWrt writes the APN and starts the data call. It does not change the modem firmware or its USB mode.
 
 The modem uses the Fibocom profile added to OpenWrt in `71118d6522`. A settings-keeping upgrade from the `20261009` images moves their DHCP-based `wwan0` to `ncm`. Customized settings are left alone
+
+**eSIM:** the router is used with a SIM card in its slot. An eSIM plan needs a removable eSIM card (eUICC): load the plan on it with a phone or a USB reader, then insert it like a normal SIM and set the APN. Not tested here. OpenWrt has the `lpac` package to manage such cards, but it is not known to work with this modem
 
 ### Set the time zone for the data usage charts
 

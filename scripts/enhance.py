@@ -33,6 +33,9 @@ for name in profiles:
     config += '\n' + (profile/'seed.config').read_text()
 git('apply', *patches, cwd=tree)
 copy_lte_files(tree)
+# A second build in the same folder adds every CA certificate again, with _2 in its name.
+for old in tree.glob('build_dir/target-*/ca-certificates-*'):
+    shutil.rmtree(old)
 shutil.copyfile(tree/'.config', tree/'.config.upstream')
 (tree/'.config').write_text(config)
 state['profiles'] = profiles

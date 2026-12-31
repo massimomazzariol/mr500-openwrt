@@ -1,5 +1,13 @@
 # Release notes
 
+## Not released yet
+
+Patch 006, for both versions: when a joined Wi-Fi drops the router for about a second, OpenWrt stops and starts the access points of that radio. The driver forgets the connected devices, but hostapd kept them in its list and did not tell them, so they stayed without network for several minutes. They are now told to connect again. The change comes from OpenWrt main, by Felix Fietkau. Tested in a virtual machine, not on the router yet.
+
+Building ENHANCED in the tree of UPSTREAM could put every CA certificate in the image twice. `enhance.py` now removes that package folder first. The v25.12.7 images are not affected.
+
+The documentation was read again from start to end. The installation guide now has every step. Outdated statements about sensors, modem and failover are corrected.
+
 ## v25.12.7
 
 First release with images tested on hardware, on one router. Both sysupgrade images were installed clean and checked. The two initramfs images were not started. It contains everything listed below. The older notes keep the state of their day.

@@ -2,10 +2,10 @@
 
 MR500 V1 EU: MT7621DAT, 128 MiB DDR3, 16 MiB SPI NOR, MT7530 switch,
 MT7603EN 2.4 GHz, MT7613BEN 5 GHz (mt7615/mt7663 driver/firmware family),
-Fibocom FG621-EA LTE modem over USB. Exact retail component IDs, GPIO behavior,
-port mapping, MAC derivations and modem interface names need hardware checks.
-The prototype source follows the earlier community port; it is not an accepted
-OpenWrt target. The default modem USB mode is not changed automatically.
+Fibocom FG621-EA LTE modem over USB. These facts come from one unit. The
+[evidence register](HARDWARE-CHECKLIST.md) tells which ones were checked on it.
+OpenWrt does not support this router officially. The USB mode of the modem is
+never changed automatically.
 
 | Region | Half-open physical range | Policy |
 |---|---|---|
@@ -39,9 +39,8 @@ The formatter leaves alignment/EOF headroom and rejects rootfs overflow.
 Factory format is a boot container, **not evidence of stock WebUI acceptance**.
 The safe source sets image compatibility 2.0 and the running board's compatibility
 version to 2.0. This should reject ordinary upgrades to old 1.x geometry; force
-options can bypass policy and must not be used. Both actual metadata and installed
-board policy must be checked on a full build and again on hardware.
-
+options can bypass policy and must not be used. Every build checks the metadata and
+the board policy.
 
 ## Board definitions and remaining tests
 
@@ -53,12 +52,12 @@ The 25.12.7 configuration selects nft-offload and crypto-hw-eip93. Module select
 
 ## Native sensors
 
-The RC kernel selects CONFIG_HWMON=m and leaves CONFIG_THERMAL unset. The MT7530 MDIO driver is built in. Its reviewed 6.12.122 sources contain no hwmon registration.
+The kernel has the settings of the official release, with CONFIG_HWMON=m and CONFIG_THERMAL=y. The MT7530 MDIO driver is built in. Its reviewed 6.12.122 sources contain no hwmon registration.
 
 MT7663 exposes mt7615 hwmon. The original reading was unusable. The backport changes only MCU response parsing. The reviewed mt7603 sources contain no hwmon registration and the MT7621 board files define no thermal zone. No usable MT7530 or FG621-EA thermal interface has been established here. Physical sensor presence on those parts remains unknown. Do not infer absence from sysfs or treat a file as a working sensor. Check fault status, repeat samples and compare changes with load. Zero degrees can be legitimate on other hardware.
 
 ## Modem ownership
 
-The packages feed pins ModemManager 1.24.0 with D-Bus, GLib and PPP, plus optional MBIM, QMI and QRTR. The LuCI frontend does not establish support for this USB composition. No FG621-EA session or resident memory measurement is available for this combination.
+The packages feed pins ModemManager 1.24.0 with D-Bus, GLib and PPP, plus optional MBIM, QMI and QRTR. The LuCI frontend does not establish support for this USB composition. It has not been tried on this router.
 
-Keep netifd/comgt-ncm as the single control path. Use interface events for connection state. The [ENHANCED sampler](ENHANCED.md) shares an exclusive lock with NCM setup and teardown and exposes one timestamped sample to LuCI and LEDs. Keep CA unknown without secondary-cell evidence. Do not start parallel AT polling, band locking, Watchcat recovery or ModemManager by default. Evaluate ModemManager with NCM management disabled, checking actual FG621-EA port selection, reconnects, installed dependency size and resident memory first.
+Keep netifd/comgt-ncm as the single control path. Use interface events for connection state. The [ENHANCED sampler](ENHANCED.md) shares an exclusive lock with NCM setup and teardown and exposes one timestamped sample to LuCI and LEDs. Keep CA unknown without secondary-cell evidence. Do not add other programs that send AT commands. ENHANCED uses Watchcat, which only restarts the interface. Evaluate ModemManager with NCM management disabled, checking actual FG621-EA port selection, reconnects, installed dependency size and resident memory first.

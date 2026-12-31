@@ -17,8 +17,7 @@ AT+GTRNDIS?
 
 Record the stock modem firmware revision (`AT+CGMR`) as well. Do not change the USB mode while qualifying the device.
 
-
-## RAM boot and upgrade
+## Serial connection
 
 Use 3.3 V UART at 115200 8N1 with a common ground. Leave the adapter power lead disconnected.
 
@@ -26,10 +25,31 @@ Use 3.3 V UART at 115200 8N1 with a common ground. Leave the adapter power lead 
 
 The header is J1. Starting from the end marked with a small triangle, near R106, the pins are TX, RX, GND and VCC. Connect only the first three. If the console stays empty, swap TX and RX.
 
-At the U-Boot console load the matching initramfs kernel via TFTP into RAM and boot it. See [thezedt's board notes](https://github.com/thezedt/mr500v1-openwrt) for console and recovery context.
+## Start OpenWrt from RAM
 
-Check the board ID, [partition boundaries](docs/HARDWARE-AND-GEOMETRY.md), calibration and wired management. Back up each partition independently before writing. Retain private hashes and verify the backups off-device. Test the matching sysupgrade file with `sysupgrade -T`. Stop on any warning, mismatched board, incompatible geometry or missing calibration. Do not force compatibility. In LuCI use the sysupgrade image without retaining foreign settings. Keep power connected through reboot. Verify the overlay and wired management again after a cold start.
+The keys and addresses below come from [thezedt's notes](https://github.com/thezedt/mr500v1-openwrt#installation) for the same board and bootloader, U-Boot 1.1.3. If your console shows something else, stop and compare.
+
+1. Set the network card of the computer to `192.168.0.5`, mask `255.255.255.0`, and start a TFTP server on it. Allow it in the firewall
+2. Put the `initramfs-kernel.bin` file of the release in the folder of the server and name it `test.bin`
+3. Connect the computer to a LAN port, LAN1 if possible, and open the serial console
+4. Power the router and at once press `4` a few times, or type `tpl`, until the prompt of U-Boot appears. The time is very short: try again if it starts the TP-Link firmware
+5. Type `tftpboot` and wait for the transfer, then `bootm`. OpenWrt starts from RAM. Nothing has been written to the flash
+
+Do not choose the menu entry that loads a kernel and then writes it to flash.
+
+## Back up, then install
+
+1. Set the network card back to automatic and open `192.168.1.1` in a browser. With `https` it warns about the certificate, because the router made it itself. There is no password yet
+2. Check the model in *Status > Overview*. It must be the Archer MR500 V1 EU
+3. In *System > Backup / Flash Firmware*, *Save mtdblock contents*, save every partition, one file each. Compare the list with the [partition boundaries](docs/HARDWARE-AND-GEOMETRY.md). `romfile` and `radio` belong to your unit only and cannot be downloaded again. Keep two copies away from the router
+4. Copy the matching `sysupgrade.bin` to `/tmp` and test it with `sysupgrade -T /tmp/FILE`. It must end without a warning
+5. In *Flash new firmware image* choose the same file and do not keep the settings. Stop if LuCI asks to force it. Do not cut the power until the router is back
+6. Remove the serial cable and start the router once from cold. Check the Ethernet ports, both radios and that a changed setting is still there
+
+Stop on a wrong board name, an incompatible layout or missing calibration. Never force the installation.
 
 ## Recovery limits
 
-If a configuration change breaks management, attempt OpenWrt failsafe before a reset. Reset can erase the overlay. If U-Boot remains available, boot the known-good initramfs again and inspect partitions before deciding whether a compatible sysupgrade is possible. Stop if the bootloader, identity or calibration is damaged. Never restore another unit's data. Stock rollback and recovery after interrupted writes remain unqualified.
+If a configuration change breaks management, attempt OpenWrt failsafe before a reset. Reset can erase the overlay. If U-Boot remains available, boot the known-good initramfs again and inspect partitions before deciding whether a compatible sysupgrade is possible. Stop if the bootloader, identity or calibration is damaged. Never restore another unit's data. Recovery after an interrupted write has not been tested.
+
+The return to the TP-Link firmware has not been tested here either. [thezedt describes a way](https://github.com/thezedt/mr500v1-openwrt#reverting-to-oem-firmware), which also restores the modem mode first.

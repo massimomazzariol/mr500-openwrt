@@ -4,7 +4,7 @@ Use the ENHANCED files of the [release](https://github.com/massimomazzariol/mr50
 
 ## Standalone router and Wi-Fi repeater
 
-A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. An uplink that stays up without Internet access does not trigger a switch. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network.
+A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. By itself this does not notice an uplink that stays up without Internet access. For a joined Wi-Fi, the service `mr500-uplink` described below does. For Ethernet WAN nothing does. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network.
 
 *Network > Quick setup* switches between the four uses described in the [README](../README.md#quick-setup). It edits the normal OpenWrt configuration, so every value stays visible in the other LuCI pages:
 

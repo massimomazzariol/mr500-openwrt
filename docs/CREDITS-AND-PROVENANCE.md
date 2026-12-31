@@ -1,6 +1,6 @@
 # Credits and provenance
 
-**thezedt's [mr500v1-openwrt](https://github.com/thezedt/mr500v1-openwrt) is a principal reference**, not work independently created by this project. The reviewed reference snapshot is `754bb75f3a7cdd5cddb0181f4efe94df547dca85`. Its README, relevant file history and root LICENSE were reviewed; the repository declares GPLv3. Later work includes commit `234350c6e7c36d32bb1d4e5d1d915d21d2116fd3` (OpenWrt 25.12, helpers/revert notes) and `7b0f89b4caa414ebe9c498649ccce1cd2280f878` (U-Boot, modem modes, restoring OEM). Its physical experiences do not qualify our new images.
+**thezedt's [mr500v1-openwrt](https://github.com/thezedt/mr500v1-openwrt) is a principal reference**, not work independently created by this project. The first reviewed snapshot is `754bb75f3a7cdd5cddb0181f4efe94df547dca85`, the last one `6040243` of 15 December 2026. Its README, relevant file history and root LICENSE were reviewed; the repository declares GPLv3. Later work includes commit `234350c6e7c36d32bb1d4e5d1d915d21d2116fd3` (OpenWrt 25.12, helpers/revert notes) and `7b0f89b4caa414ebe9c498649ccce1cd2280f878` (U-Boot, modem modes, restoring OEM). Its physical experiences do not qualify our new images.
 
 Attribution to thezedt covers MR500 identification (MT7621, RAM/NOR, radios, switch and Fibocom FG621-EA), earlier bring-up, UART/recovery observations, modem USB modes and LTE findings. This export contains no copied README prose, photographs, stock binaries/dumps, helper scripts, PDFs or logs from that repository. File-specific rights were considered; materials whose necessity or rights are unclear remain local. Linking to research does not license its included third-party proprietary material.
 
@@ -14,6 +14,8 @@ The fastfetch recipe is by Valeriy Kosikhin, from openwrt/packages#27949 at `0ea
 
 Patch 004 backports three OpenWrt main commits by Felix Fietkau to the hostapd package: `a6969351a7bf`, `e7cf46369be4` and `df70de353d96`. Drop it once the pinned release contains them. Patch 005 is local work.
 
+Patch 006 backports OpenWrt main commit `282560ecfa37` by Felix Fietkau, which frees and tells the stations when hostapd stops an access point. It is reduced: the part for access points with several links (Wi-Fi 7) is left out. Drop it together with patch 004.
+
 Patch 0303 is mt76 commit `7474835fe8a89d3a4f17dfbf7d1ae07b4aa095a6` by Facundo Karanik as an unchanged GitHub `.patch` file. Drop it once the pinned mt76 contains it.
 
 Local work includes the protected layout, image and DTB validation, frozen artifact provenance, source preparation and the read-only diagnostic.
@@ -22,7 +24,7 @@ Local work includes the protected layout, image and DTB validation, frozen artif
 
 The native device patches and seed at project revision `7c17d187325be5306b68cdd5b9e2766a7246fc78` match the 25.12.6 producer receipt. The producer additionally set kernel build user and domain to builder and buildhost. RC1 records those values directly in the seed. The [baseline checksums](https://github.com/massimomazzariol/mr500-openwrt/blob/3ba8b2c/releases/25.12.6/SHA256SUMS) identify the private release artifacts. This comparison does not establish a byte-identical cold rebuild.
 
-[thezedt at 6040243](https://github.com/thezedt/mr500v1-openwrt/tree/6040243) documents CA, patched 3ginfo-lite, ModemBand and intermittent status refresh failures. Concurrent AT access is a possible cause. [Collaboration issue 5](https://github.com/thezedt/mr500v1-openwrt/issues/5) had no replies on 2026-12-21. [kristofer84 at abe63ff](https://github.com/kristofer84/archer-mr600-openwrt/tree/abe63ff) provides an MR600 build kit, installation guide and unattended modem preparation with DHCP. Its GPLv2 repository is a design reference. Its writable calibration policy, templates and modem assumptions are unsuitable for this MR500 baseline. No scripts or binaries from either reference were imported.
+[thezedt at 6040243](https://github.com/thezedt/mr500v1-openwrt/tree/6040243) documents CA, patched 3ginfo-lite, ModemBand and intermittent status refresh failures. Concurrent AT access is a possible cause. [Collaboration issue 5](https://github.com/thezedt/mr500v1-openwrt/issues/5) had no replies on 2026-12-31. [kristofer84 at abe63ff](https://github.com/kristofer84/archer-mr600-openwrt/tree/abe63ff) provides an MR600 build kit, installation guide and unattended modem preparation with DHCP. Its GPLv2 repository is a design reference. Its writable calibration policy, templates and modem assumptions are unsuitable for this MR500 baseline. No scripts or binaries from either reference were imported.
 
 Ahmed Naseef's [Linux change 40217d8](https://github.com/torvalds/linux/commit/40217d8e6cba433a6ccb8c73737dd38b54dcc26f) is carried with the mt76 path prefix adjusted. Drop it once the pinned driver contains the fix. Keep driver and board submissions separate.
 

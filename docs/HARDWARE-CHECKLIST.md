@@ -2,6 +2,17 @@
 
 Each section fixes the date, firmware and evidence for all its rows. PASS applies only to the named observation. Append new dated results without overwriting earlier trials.
 
+## 2026-12-31 · patch 006 in a virtual machine · not on the router
+
+OpenWrt 25.12.7 x86/64 with simulated radios. One radio joins a main router and also has two access points, with one device on them. The main router drops the link for about two seconds. PASS means that the device answers again within 25 seconds, without a restart.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Wi-Fi service with the patches of v25.12.7 | FAIL 2 of 2 | hostapd still listed the device, the radio did not. The device was never told and stayed out. |
+| The same with patch 006 | PASS 7 of 7 | The device was told every time and worked again 5 to 7 seconds after the link. |
+| Access points added, changed and removed, main router away and back | PASS 18 of 18 | The cases of patch 004, repeated with patch 006. No crash in the log. |
+| Real MT7603 radio, real devices, 5 GHz | NOT TESTED | Needed before the next release. |
+
 ## 2026-12-28 · v25.12.7, the two release images · clean and with settings, real SIM
 
 Installed from a wired PC, UPSTREAM first (`sysupgrade` SHA256 starts with 23eec15e), then ENHANCED (71b2affc). Each one was checked two to three minutes after its start.
@@ -15,6 +26,8 @@ Installed from a wired PC, UPSTREAM first (`sysupgrade` SHA256 starts with 23eec
 | Clean state | NOTE | UPSTREAM was cleaned with `firstboot`, ENHANCED was installed with `sysupgrade -n`. |
 | SSH from the network of the home router | NOTE | It timed out through one TIM router: its Wi-Fi lost TCP packets marked AF21, as SSH marks them, on the way to other Wi-Fi devices. The same packets reached that router and the Internet. A cable, or the Wi-Fi of the MR500, works. |
 | The two initramfs images, long use | NOT TESTED | |
+| ENHANCED as a repeater, first 2.5 hours | PASS, with the fault below | No restart, no kernel errors, at least 23 MB of memory free with extra logs that are not in the images. |
+| Joined Wi-Fi lost for 6 seconds | FAIL once | The home router ended the link (reason 2). OpenWrt restarted the 2.4 GHz access point. hostapd still listed its devices and dropped them as inactive after about five minutes. They were without network for 4 to 11 minutes. OpenWrt main fixes this code in `282560ecfa`. Not reproduced on purpose on the router. The fix is tested only in a virtual machine, see the section of 31 December. |
 
 ## 2026-12-28 · ENHANCED candidate of 28 December · repeater, real SIM
 

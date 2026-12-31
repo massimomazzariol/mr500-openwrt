@@ -30,7 +30,7 @@ Package-signing private keys are not part of this repository and must be generat
 
 The kernel seed sets builder and buildhost to keep host identifiers out of the version string. The 25.12.7 feed index reports recursive Kconfig dependencies for unselected dnsdist variants, luci-app-weechat, knot-resolver, snort3 and openappid. The build checks every requested seed assignment after defconfig. Investigate these feed diagnostics before enabling any affected package.
 
-The upstream base is the [stable release](https://github.com/openwrt/openwrt/tree/v25.12.7). Start with the unextended UPSTREAM build above. Archive its three images before generating ENHANCED in the same Linux tree. The tree must contain patch 005. Prepare a new one if it is older. Both profiles use identical file names.
+The upstream base is the [stable release](https://github.com/openwrt/openwrt/tree/v25.12.7). Start with the unextended UPSTREAM build above. Archive its three images before generating ENHANCED in the same Linux tree. The tree must contain all the patches of this revision. Prepare a new one if it is older. Both profiles use identical file names.
 
 ```sh
 tree=/absolute/new-build/openwrt
