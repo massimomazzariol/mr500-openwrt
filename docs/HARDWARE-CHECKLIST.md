@@ -2,6 +2,14 @@
 
 Each section fixes the date, firmware and evidence for all its rows. PASS applies only to the named observation. Append new dated results without overwriting earlier trials.
 
+## 2027-01-01 · ENHANCED with patch 006, not released · repeater, real SIM
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Sysupgrade from v25.12.7 with settings | PASS | Checksum and image test on the router first. Network, address and SSH key kept. The installed `wpad` has the checksum of the build. |
+| Start | PASS | Joined Wi-Fi, both access points, Ethernet link and SIM up. External ping 3/3 over the Wi-Fi and 3/3 over the SIM. One 2.4 GHz client joined with WPA3, none on 5 GHz. |
+| Joined Wi-Fi lost for about two seconds | NOT TESTED | Needed before the next release. |
+
 ## 2027-01-01 · v25.12.7 ENHANCED, the release image · repeater, real SIM, first three days
 
 Read from the router without changing anything. Extra logs, not in the images, were running.

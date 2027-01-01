@@ -2,7 +2,7 @@
 
 ## Not released yet
 
-Patch 006, for both versions: when a joined Wi-Fi drops the router for about a second, OpenWrt stops and starts the access points of that radio. The driver forgets the connected devices, but hostapd kept them in its list and did not tell them, so they stayed without network for several minutes. They are now told to connect again. The change comes from OpenWrt main, by Felix Fietkau. Tested in a virtual machine, not on the router yet.
+Patch 006, for both versions: when a joined Wi-Fi drops the router for about a second, OpenWrt stops and starts the access points of that radio. The driver forgets the connected devices, but hostapd kept them in its list and did not tell them, so they stayed without network for several minutes. They are now told to connect again. The change comes from OpenWrt main, by Felix Fietkau. Tested in a virtual machine. An image with it runs on the router since 2027-01-01, but the fault has not been tested there yet.
 
 Building ENHANCED in the tree of UPSTREAM could put every CA certificate in the image twice. `enhance.py` now removes that package folder first. The v25.12.7 images are not affected.
 
