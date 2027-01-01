@@ -80,12 +80,13 @@ State on 28 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HAR
 | LEDs in ENHANCED | Work |
 | The four [Quick setup](#quick-setup) choices | Each worked after its restart, one run of two to four minutes |
 | SIM as the backup of a Wi-Fi, for the router and its devices | Works in two test runs, back within about 15 seconds. See [Quick setup](#quick-setup) |
-| Long-term stability, full LTE speed, carrier aggregation | Not tested yet |
+| Stability | 3 days and 6 hours without a restart or a kernel error, with the known fault below. Longer use not tested yet |
+| Full LTE speed, carrier aggregation | Not tested yet |
 | Installation from the TP-Link web page, return to the TP-Link firmware | Not tested |
 
 ### Known fault
 
-When the joined Wi-Fi drops the router for a few seconds, devices on the access point of the same radio can stay without network for several minutes, even after the link is back. It was seen once on 28 December 2026 in *Extend the home network*: the link returned in 6 seconds, the devices after 4 to 11 minutes. Turning the Wi-Fi of a device off and on should bring it back sooner
+When the joined Wi-Fi drops the router for a few seconds, devices on the access point of the same radio can stay without network for several minutes, even after the link is back. In *Extend the home network* it happened at every one of 6 short losses between 28 and 31 December 2026: the link returned in about two seconds, the devices after 1 to 12 minutes. Turning the Wi-Fi of a device off and on should bring it back sooner
 
 The code involved is the same in official OpenWrt 25.12.7, so both versions have it. The [fix from OpenWrt main](https://github.com/openwrt/openwrt/commit/282560ecfa379dd83a9906edd616adf158282604) is in the source of this repository and passed the [test in a virtual machine](docs/HARDWARE-CHECKLIST.md). It is not in the v25.12.7 images. The next release will have it, after a test on the router. With *SIM only* no Wi-Fi is joined, so it does not apply
 
@@ -282,7 +283,7 @@ The same page sets the PDP type (IPv4, IPv6 or both) and the network mode. The u
 
 The modem uses the Fibocom profile added to OpenWrt in `71118d6522`. A settings-keeping upgrade from the `20261009` images moves their DHCP-based `wwan0` to `ncm`. Customized settings are left alone
 
-**eSIM:** the router is used with a SIM card in its slot. An eSIM plan needs a removable eSIM card (eUICC): load the plan on it with a phone or a USB reader, then insert it like a normal SIM and set the APN. Not tested here. OpenWrt has the `lpac` package to manage such cards, but it is not known to work with this modem
+**eSIM:** the router is used with a SIM card in its slot. An eSIM plan needs a removable eSIM card (eUICC): load the plan on it with a phone or a USB reader, then insert it like a normal SIM and set the APN. Not tested here. OpenWrt has the `lpac` package to manage such cards. The modem knows the commands it uses, but nobody has tried it with a card
 
 ### Set the time zone for the data usage charts
 

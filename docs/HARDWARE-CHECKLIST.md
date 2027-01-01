@@ -2,6 +2,18 @@
 
 Each section fixes the date, firmware and evidence for all its rows. PASS applies only to the named observation. Append new dated results without overwriting earlier trials.
 
+## 2027-01-01 · v25.12.7 ENHANCED, the release image · repeater, real SIM, first three days
+
+Read from the router without changing anything. Extra logs, not in the images, were running.
+
+| Check | Result | Observation and limit |
+|---|---|---|
+| Uptime | PASS for 3 days and 6 hours | No restart, no error in the kernel log, at least 21 MB of memory available. |
+| Joined Wi-Fi and Internet | PASS | 9435 recorded checks in the last 29 hours, one failed for the Internet. |
+| Joined Wi-Fi lost for about two seconds | FAIL 6 of 6 | The home router ended the link (reason 2). Each time devices of the 2.4 GHz access point stayed listed, were dropped as silent after 30 seconds to 5 minutes, and came back 1 to 12 minutes after the loss. Patch 006 is for this and is not in this image. |
+| SIM connection closed by the operator | PASS 23 of 23 | Mostly every four hours. Back in 9 to 11 seconds 22 times, once in 184 seconds. Watchcat never had to restart it. |
+| Modem commands for an eSIM card | PASS for the syntax | The modem answers OK to the test form of `AT+CCHO`, `AT+CCHC`, `AT+CGLA` and `AT+CSIM`. No eSIM card was tried. |
+
 ## 2026-12-31 · patch 006 in a virtual machine · not on the router
 
 OpenWrt 25.12.7 x86/64 with simulated radios. One radio joins a main router and also has two access points, with one device on them. The main router drops the link for about two seconds. PASS means that the device answers again within 25 seconds, without a restart.
