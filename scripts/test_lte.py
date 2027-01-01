@@ -133,6 +133,7 @@ for iface, action, carrier, uptime, expected in [
                        env={'PATH': d + ':/usr/bin:/bin', 'INTERFACE': iface, 'ACTION': action})
         assert Path(d, 'calls').read_text().strip() == expected, (iface, action, carrier, uptime)
 defaults = (files / 'etc/uci-defaults/95-mr500-status').read_text()
+show = """show) cd "${0%/*}"; for f in network.*; do [ ! -f $f ] || echo "$f='$(cat $f)'"; done ;;"""
 metric, dns = "set network.wwan0.metric=20", "set dhcp.@dnsmasq[0].extraconftext=use-stale-cache"
 name = "set system.@system[0].hostname=mr500v1"
 clean = {'network.wwan0.proto': 'ncm', 'dhcp.@dnsmasq[0]': 'dnsmasq', 'system.@system[0].hostname': 'OpenWrt'}
@@ -141,13 +142,17 @@ for config, expected in [
     ({'system.@system[0].cronloglevel': '7'}, ['set system.@system[0].cronloglevel=9']), ({'system.@system[0].cronloglevel': '5'}, []),
     (clean | {'network.wwan0.metric': '5', 'dhcp.@dnsmasq[0].extraconftext': 'custom',
               'system.@system[0].hostname': 'custom'}, []),
+    # Settings kept from an image without mwan3: backup by the SIM, bridge, bridge switched off.
+    ({'network.wwan.mr500_watch': '1'}, ['set mwan3.wwan.enabled=1', 'delete network.wwan.mr500_watch']),
+    ({'network.repeater.proto': 'relay'}, [f'set mwan3.{net}.enabled=0' for net in ('wan', 'wwan', 'wwan0')]),
+    ({'network.repeater.proto': 'relay', 'network.repeater.disabled': '1'}, []),
     (clean | {'network.wwan0.proto': 'dhcp'}, [dns, name]), ({}, [])]:
     with tempfile.TemporaryDirectory() as d:
         for key, value in config.items():
             Path(d, key).write_text(value)
         stub = Path(d, 'uci')
         stub.write_text(f'#!/bin/sh\n[ "$1" != -q ] || shift\n'
-                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac\n')
+                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; {show} *) echo "$*" >> {d}/calls ;; esac\n')
         stub.chmod(0o755)
         Path(d, 'calls').touch()
         subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron')],
@@ -166,7 +171,7 @@ for config, before, after, expected in [
         Path(d, 'vnstat.conf').write_text(before)
         stub = Path(d, 'uci')
         stub.write_text(f'#!/bin/sh\n[ "$1" != -q ] || shift\n'
-                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac\n')
+                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; {show} *) echo "$*" >> {d}/calls ;; esac\n')
         stub.chmod(0o755)
         Path(d, 'calls').touch()
         subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron').replace('/etc/vnstat.conf', d + '/vnstat.conf')],
@@ -184,7 +189,7 @@ for config, expected in [
     with tempfile.TemporaryDirectory() as d:
         for key, value in config.items():
             Path(d, key).write_text(value)
-        for stub, body in [('uci', f'[ "$1" != -q ] || shift\ncase "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac'),
+        for stub, body in [('uci', f'[ "$1" != -q ] || shift\ncase "$1" in get) cat "{d}/$2" 2>/dev/null ;; {show} *) echo "$*" >> {d}/calls ;; esac'),
                            ('proxy', f'echo "service $*" >> {d}/calls')]:
             Path(d, stub).write_text('#!/bin/sh\n' + body + '\n')
             Path(d, stub).chmod(0o755)
@@ -203,7 +208,7 @@ for config, expected in [
             Path(d, key).write_text(value)
         stub = Path(d, 'uci')
         stub.write_text(f'#!/bin/sh\n[ "$1" != -q ] || shift\n'
-                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; *) echo "$*" >> {d}/calls ;; esac\n')
+                        f'case "$1" in get) cat "{d}/$2" 2>/dev/null ;; {show} *) echo "$*" >> {d}/calls ;; esac\n')
         stub.chmod(0o755)
         subprocess.run(['sh', '-c', defaults.replace('/etc/crontabs/root', d + '/cron')],
                        env={'PATH': d + ':/usr/bin:/bin'}, check=True)

@@ -15,5 +15,4 @@ jobs:
       - run: python3 scripts/test_board_files.py
       - run: python3 scripts/test_prepare_source.py
       - run: python3 scripts/test_lte.py
-      - run: python3 scripts/test_uplink.py
       - run: node scripts/test_setup.js

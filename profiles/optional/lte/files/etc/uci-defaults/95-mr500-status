@@ -10,6 +10,15 @@ grep -Fqx "$job" /etc/crontabs/root 2>/dev/null || echo "$job" >> /etc/crontabs/
 	[ -z "$(uci -q get network.wwan0.metric)" ] &&
 	uci set network.wwan0.metric='20'
 
+# Settings kept from an image without mwan3. Its predecessor was switched by mr500_watch, and a bridge has no failover.
+for net in $(uci -q show network | sed -n 's/^network\.\([^.]*\)\.mr500_watch=.*/\1/p'); do
+	uci set mwan3.$net.enabled="$(uci get network.$net.mr500_watch)"
+	uci delete network.$net.mr500_watch
+done
+for bridge in $(uci -q show network | sed -n "s/^network\.\([^.]*\)\.proto='relay'$/\1/p"); do
+	[ "$(uci -q get network.$bridge.disabled)" = 1 ] || for net in wan wwan wwan0; do uci set mwan3.$net.enabled=0; done
+done
+
 # Answer from expired DNS entries while refreshing them.
 uci -q get dhcp.@dnsmasq[0] >/dev/null &&
 	[ -z "$(uci -q get dhcp.@dnsmasq[0].extraconftext)" ] &&

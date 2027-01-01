@@ -27,13 +27,15 @@ const clean = () => ({
 		['default_radio0', 'wifi-iface', { device: 'radio0', mode: 'ap', network: 'lan', ssid: 'OpenWrt', encryption: 'none', disabled: '1' }]]),
 	firewall: config([['z0', 'zone', { name: 'lan', network: ['lan'] }], ['z1', 'zone', { name: 'wan', network: ['wan', 'wwan0'] }]]),
 	dhcp: config([['lan', 'dhcp', { interface: 'lan' }]]),
+	mwan3: config(['wan', 'wwan', 'wwan0'].map((name) => [name, 'interface', {}])),
 	umdns: config([['u0', 'umdns', { network: ['lan'] }]])
 });
 
-const state = clean(), page = load(state), { network, wireless, firewall, dhcp, umdns } = state;
+const state = clean(), page = load(state), { network, wireless, firewall, dhcp, umdns, mwan3 } = state;
 const base = { name: 'Own', password: 'example-password', country: 'IT', address: '192.168.50.1', wps: '1', apn: 'example' };
 const run = (want) => { page.configure(page.survey(), { ...base, ...want }); return page.survey(); };
 const zone = (name) => (name === 'lan' ? firewall.z0 : firewall.z1).network;
+const failover = () => ['wan', 'wwan', 'wwan0'].map((name) => mwan3[name].enabled).join('');
 const routed = () => {
 	assert(zone('wan').includes('wwan') && !zone('lan').includes('wwan') && !zone('lan').includes('repeater'));
 	assert(dhcp.lan.ignore === undefined && !umdns.u0.network.includes('wwan'));
@@ -53,19 +55,19 @@ assert(network.wwan0.apn === 'example' && network.wwan0.auto === undefined && !n
 
 // Wi-Fi with SIM backup: one client, preferred over the SIM, outside the LAN.
 now = run({ mode: 'both', home: { device: 'radio0', ssid: 'Home', encryption: 'psk2', key: 'example-upstream' } });
-assert(now.mode === 'both' && now.sta.network === 'wwan' && network.wwan.mr500_watch === '1' && +network.wwan.metric < +network.wwan0.metric);
+assert(now.mode === 'both' && now.sta.network === 'wwan' && failover() === '111' && +network.wwan.metric < +network.wwan0.metric);
 routed();
 
 // Wi-Fi only on another network: the old client is replaced, the SIM is off.
 now = run({ mode: 'wifi', home: { device: 'radio1', ssid: 'Cafe', encryption: 'none' } });
-assert(now.mode === 'wifi' && now.sta.ssid === 'Cafe' && network.wwan0.disabled === '1');
+assert(now.mode === 'wifi' && now.sta.ssid === 'Cafe' && failover() === '110' && network.wwan0.disabled === '1');
 assert.strictEqual(Object.values(wireless).filter((s) => s.mode === 'sta').length, 1);
 routed();
 
 // Bridge and back. The access points keep a secure mode chosen elsewhere.
 wireless.default_radio0.encryption = 'psk2';
 now = run({ mode: 'extend' });
-assert(now.mode === 'extend' && network.wwan.mr500_watch === '0' && dhcp.lan.ignore === '1' && umdns.u0.network.includes('wwan'));
+assert(now.mode === 'extend' && failover() === '000' && dhcp.lan.ignore === '1' && umdns.u0.network.includes('wwan'));
 assert(zone('lan').includes('wwan') && zone('lan').includes('repeater') && !zone('wan').includes('wwan'));
 assert.deepStrictEqual(network.repeater.network, ['lan', 'wwan']);
 assert.strictEqual(run({ mode: 'extend' }).refused, undefined);
@@ -77,7 +79,7 @@ now = run({ mode: 'both' });
 assert(now.mode === 'both' && network.repeater.disabled === '1' && network.wwan0.disabled === undefined);
 routed();
 now = run({ mode: 'sim' });
-assert(now.mode === 'sim' && now.sta.disabled === '1' && network.wwan.mr500_watch === '0' && wireless.default_radio0.encryption === 'psk2');
+assert(now.mode === 'sim' && now.sta.disabled === '1' && failover() === '101' && wireless.default_radio0.encryption === 'psk2');
 assert(new Set(zone('wan')).size === zone('wan').length);
 
 // A setup with parts the page does not manage is refused.
@@ -95,6 +97,10 @@ refused('network', 'wwan', { proto: 'static' });
 refused('network', 'repeater', { network: ['lan', 'wan'] });
 refused('firewall', 'z0', { network: ['guest'] });
 refused('dhcp', 'lan', { interface: 'guest' });
+const { wwan } = mwan3;
+delete mwan3.wwan;
+assert(page.survey().refused);
+mwan3.wwan = wwan;
 
 // Every setup turns a disabled LAN back on.
 Object.assign(network.lan, { auto: '0', disabled: '1' });

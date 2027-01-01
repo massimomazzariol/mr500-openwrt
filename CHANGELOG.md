@@ -4,6 +4,8 @@
 
 Patch 006, for both versions: when a joined Wi-Fi drops the router for about a second, OpenWrt stops and starts the access points of that radio. The driver forgets the connected devices, but hostapd kept them in its list and did not tell them, so they stayed without network for several minutes. They are now told to connect again. The change comes from OpenWrt main, by Felix Fietkau. Tested in a virtual machine. An image with it runs on the router since 2027-01-01, but the fault has not been tested there yet.
 
+ENHANCED now uses mwan3 from OpenWrt, not modified, to change between cable, joined Wi-Fi and SIM, with the page *Network > MultiWAN Manager*. New: a cable without Internet behind it no longer blocks the change. [mwan3-wifi-guard](https://github.com/massimomazzariol/mwan3-wifi-guard) keeps the own Wi-Fi on while the joined one is gone. Together they replace the service `mr500-uplink`. Quick setup switches them, and settings kept from an older image are converted at the first boot. Tested in a virtual machine, not on the router yet.
+
 Building ENHANCED in the tree of UPSTREAM could put every CA certificate in the image twice. `enhance.py` now removes that package folder first. The v25.12.7 images are not affected.
 
 The documentation was read again from start to end. The installation guide now has every step. Outdated statements about sensors, modem and failover are corrected.

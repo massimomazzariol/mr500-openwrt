@@ -36,7 +36,6 @@ The upstream base is the [stable release](https://github.com/openwrt/openwrt/tre
 tree=/absolute/new-build/openwrt
 python3 scripts/archive_profile.py "$tree" /absolute/releases/UPSTREAM
 python3 scripts/test_lte.py
-python3 scripts/test_uplink.py
 node scripts/test_setup.js
 python3 scripts/enhance.py "$tree"
 python3 scripts/build.py --tree "$tree" --jobs 10

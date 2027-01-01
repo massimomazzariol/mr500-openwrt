@@ -4,7 +4,7 @@ Use the ENHANCED files of the [release](https://github.com/massimomazzariol/mr50
 
 ## Standalone router and Wi-Fi repeater
 
-A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. LTE takes over when the preferred default route disappears. By itself this does not notice an uplink that stays up without Internet access. For a joined Wi-Fi, the service `mr500-uplink` described below does. For Ethernet WAN nothing does. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network.
+A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Ethernet WAN and LTE. On first boot ENHANCED sets metric 20 on wwan0, so Ethernet WAN or a Wi-Fi client uplink is preferred when both are up. mwan3 moves the devices to the next connection when one is gone or has no Internet, see below. dnsmasq also gets `use-stale-cache`: it answers from expired entries and refreshes them. The host name becomes `mr500v1` and umdns answers for `mr500v1.local` on the LAN. Existing values for all three options are kept. Rename one unit if two share a network.
 
 *Network > Quick setup* switches between the four uses described in the [README](../README.md#quick-setup). It edits the normal OpenWrt configuration, so every value stays visible in the other LuCI pages:
 
@@ -14,18 +14,18 @@ A clean installation is a standalone router: DHCP and DNS on the LAN, NAT on Eth
 | SIM (`wwan0`) | On, metric 20 | Off | On, metric 20 | Unchanged |
 | DHCP server on the LAN | On | On | On | Off |
 | relayd bridge (`network.repeater`) | Off | Off | Off | On |
-| `mr500-uplink` service | On | On | Off | Off |
+| mwan3 watches | Cable, Wi-Fi, SIM | Cable, Wi-Fi | Cable, SIM | Nothing |
+| mwan3-wifi-guard | On | On | Off | Off |
 | umdns name | LAN | LAN | LAN | LAN and `wwan` |
 
 In all four, one access point per radio gets the chosen name and password. WPA2/WPA3 mixed mode is set unless a secure mode is already in use. The page first saves a backup in `/root/before-quick-setup.tar.gz`, then applies everything in one step and restarts, without the timed rollback of LuCI: the address of the browser changes in most cases, so that rollback would undo every change. Restore it with `sysupgrade -r /root/before-quick-setup.tar.gz` and a restart. It holds passwords and a new run overwrites it.
 
-OpenWrt stops the access points of a radio while the Wi-Fi client on that radio searches for its network. This is by design: both must share one channel. Without more, devices on that band would lose the Wi-Fi together with the uplink. The service `mr500-uplink` runs in the two choices with a joined Wi-Fi, marked by the option `mr500_watch` on its interface. Every five seconds it looks at the uplink:
+Two packages switch between the connections:
 
-- The Wi-Fi link is gone for two rounds: it pauses the Wi-Fi client, and OpenWrt turns the access point on again. It then looks for the network every 30 seconds without stopping the access point, and joins when it hears it. After failed attempts, for example with a changed password, it waits longer each time, up to ten minutes.
-- The link is up but the addresses in `watchcat.lte.pinghosts` do not answer three times: if they answer through the SIM, it adds a default route with metric 1 through `usb0`. Six good answers through the Wi-Fi remove it.
-- The way out changed: it clears the connection table, so that devices reconnect at once instead of waiting for a timeout.
+- [mwan3](https://openwrt.org/docs/guide-user/network/wan/multiwan/mwan3) of OpenWrt, not modified. It pings 1.1.1.1 and 9.9.9.9 through each connection and uses the first one that works: cable, joined Wi-Fi, SIM. After a change it clears the connection table, so that devices reconnect at once. The cable and the Wi-Fi are checked every five seconds, the SIM once a minute to save data. The settings are in */etc/config/mwan3*, in LuCI in *Network > MultiWAN Manager*. It watches IPv4 only.
+- [mwan3-wifi-guard](https://github.com/massimomazzariol/mwan3-wifi-guard), made for this project. OpenWrt stops the access points of a radio while the Wi-Fi client on that radio searches for its network. This is by design: both must share one channel. When the joined Wi-Fi is gone, this service pauses the client, so the access point stays on and the devices can use the SIM. It looks for the network every 30 seconds and joins when it hears it.
 
-It writes nothing to the configuration, and its messages are in the system log. It watches IPv4 only. An Ethernet WAN keeps metric 0 and always comes first, even without Internet behind it.
+Both write their messages to the system log. Quick setup changes only the three `enabled` options of mwan3. In the bridge all three are off.
 
 In the bridge, clients receive addresses and DNS from the upstream router and use it as their gateway, so there is no LTE backup for them and the local DNS cache is not used. relayd relays IPv4 only. `ipaddr_network` is a local addition to the relayd init script: it passes the current address of `wwan` to relayd, so LAN clients can reach the router at that address or at `mr500v1.local`. If the upstream Wi-Fi is gone, use a static address in the LAN subnet and a cable.
 

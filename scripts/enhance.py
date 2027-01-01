@@ -23,6 +23,9 @@ profiles = ['htop-sensors', 'relayd-fixes', 'diagnostics', 'lte']
 lte = OPTIONAL/'lte'
 if (tree/'files').exists() or (tree/'.config.upstream').exists():
     sys.exit('Refusing to overwrite an existing overlay or saved configuration')
+guard = tree/'package/mwan3-wifi-guard'
+git('clone', '--quiet', lock['mwan3_wifi_guard']['url'], str(guard), cwd=tree)
+git('checkout', '--quiet', lock['mwan3_wifi_guard']['revision'], cwd=guard)
 patches = [str(lte/'ncm.patch'), str(lte/'fastfetch.patch')]
 git('apply', '--check', *patches, cwd=tree)
 config = (D/'profiles/upstream/seed.config').read_text()

@@ -4,16 +4,15 @@
 		"read": {
 			"file": {
 				"/var/run/mr500-scan": ["read"],
-				"/var/run/mr500-uplink": ["read"],
-				"/tmp/run/mr500-uplink": ["read"],
 				"/tmp/run/mr500-scan": ["read"]
 			},
 			"ubus": {
 				"file": ["read"],
+				"mwan3": ["status"],
 				"network.interface": ["dump"],
 				"uci": ["changes", "get"]
 			},
-			"uci": ["dhcp", "firewall", "network", "umdns", "wireless"]
+			"uci": ["dhcp", "firewall", "mwan3", "network", "umdns", "wireless"]
 		},
 		"write": {
 			"file": {
@@ -25,7 +24,7 @@
 				"file": ["exec"],
 				"uci": ["add", "apply", "delete", "revert", "set"]
 			},
-			"uci": ["dhcp", "firewall", "network", "umdns", "wireless"]
+			"uci": ["dhcp", "firewall", "mwan3", "network", "umdns", "wireless"]
 		}
 	}
 }

@@ -121,7 +121,7 @@ Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that 
 | [Encrypted DNS](docs/ENHANCED.md#encrypted-dns), off by default, in *Services > HTTPS DNS Proxy* | The operator cannot read the DNS requests | https-dns-proxy from OpenWrt, unchanged. Quad9 as the only provider is a choice made here |
 | Safe sharing of the modem port | Status reads and the connection could disturb each other | Made here |
 | LTE reconnection | LTE can stop passing traffic while still connected | Watchcat from OpenWrt. It now follows the modem when it reconnects, made here |
-| LTE as the backup connection | Ethernet WAN or a Wi-Fi client is preferred when both are up. A small service also notices a Wi-Fi without Internet and keeps the own Wi-Fi on while the joined one is missing | Made here |
+| LTE as the backup connection | Cable first, then Wi-Fi, then SIM. Each one is checked for Internet, and the own Wi-Fi stays on while the joined one is missing | mwan3 from OpenWrt, not modified, and [mwan3-wifi-guard](https://github.com/massimomazzariol/mwan3-wifi-guard), made here |
 | LAN, WAN and Wi-Fi LEDs | See [below](#leds-why-enhanced-differs-from-upstream) | Made here |
 | [WPS/RESET button](#buttons) | OpenWrt restarts on a short press and erases the settings after five seconds, easy to do when looking for WPS | Made here, on the WPS script of OpenWrt. The complete `wpad-mbedtls` replaces the basic one, which has no WPS |
 | Footstrap theme | Clearer menus, also on a phone | From the OpenWrt LuCI feed, unchanged |
@@ -231,7 +231,7 @@ To extend a home network choose *Wi-Fi only* first. When the page shows it as co
 - When the joined Wi-Fi returns, the router goes back to it by itself. The own Wi-Fi can drop for some seconds on the band in use
 - In *Extend the home network*, a device that moves from the home router to this one can get a new address. Use a cable for a device that needs a fixed one
 - A network that blocks ping looks like one without Internet, so the SIM is used there
-- An Ethernet cable in the WAN port always comes before Wi-Fi and SIM. If the cable connection is up but has no Internet behind it, the router does not change to the SIM
+- An Ethernet cable in the WAN port comes before Wi-Fi and SIM. If it has no Internet behind it, the devices move to the Wi-Fi or the SIM after about 30 seconds
 - If something goes wrong, a cable in a LAN port reaches the router in the first three choices. The previous configuration is kept in `/root/before-quick-setup.tar.gz`
 - A router with a setup that the page does not fully recognize is left alone, and the page says why
 
