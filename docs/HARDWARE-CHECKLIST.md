@@ -11,12 +11,13 @@ OpenWrt 25.12.7 x86/64 with simulated radios, mwan3 2.12.0-r3 with the settings 
 | Change between cable, Wi-Fi and SIM, joined Wi-Fi at 2.4 GHz | PASS 13 of 13 | Without Internet for about 30 seconds after a loss. |
 | The same with the joined Wi-Fi at 5 GHz, 80 MHz | PASS 13 of 13 | Back on another channel after 131 seconds. Channels with radar detection were not tried. |
 | WireGuard for all traffic, mwan3 alone | FAIL | 129 of 173 requests left past the VPN at a restart of mwan3, 307 of 322 at a change. |
-| The same with mwan3-wifi-guard 0.2.0 | PASS 8 of 8 | Two runs, no request past the VPN, for example 0 of 208 and 0 of 103. The VPN worked again 29 to 31 seconds after the cable lost its Internet. |
+| The same with mwan3-wifi-guard 0.2.0 | PASS 8 of 8 | Several runs, one with the small `ip` program for the VPN script too. No request past the VPN, for example 0 of 208 and 0 of 103. The VPN worked again 29 to 31 seconds after the cable lost its Internet. |
 | IPv6 while the cable has no Internet | PASS | Refused after one to two seconds. Before, devices waited ten seconds or more. |
 | DNS after a change, old DNS server silent | PASS | Answers in 0 to 1 second. Nothing had to be changed. |
 | Encrypted DNS after a change | PASS 4 of 4 | Names worked before the Internet was back. A simulated server, not Quad9. |
 | Data plan page | PASS | Saved in LuCI, a wrong renewal day is not accepted. Made up traffic. |
 | SIM off at the limit, on again at the renewal | PASS with stand-ins | The script was tested with simulated vnStat, modem and clock. |
+| ENHANCED image with all of this | PASS for the build | `sysupgrade` SHA256 starts with f549be67. Image check passed, 5.2 MB free for settings and packages. Not installed. |
 | Everything above on the MR500, with real radios and a real SIM | NOT TESTED | Needed before the next release. |
 | SQM together with mwan3 | NOT TESTED | |
 
