@@ -1,4 +1,4 @@
-# The cable comes first, then the joined Wi-Fi, then the SIM. Quick setup changes only the three "enabled" options.
+# The cable comes first, then the joined Wi-Fi, then the SIM. Quick setup changes only the "enabled" options.
 # https://openwrt.org/docs/guide-user/network/wan/multiwan/mwan3
 
 config globals 'globals'
@@ -52,6 +52,24 @@ config interface 'wwan0'
 	option down '3'
 	option up '3'
 
+# IPv6 of the cable. Without Internet there, IPv6 is refused at once and the devices use IPv4 on the next connection.
+config interface 'wan6'
+	option enabled '1'
+	option family 'ipv6'
+	list track_ip '2606:4700:4700::1111'
+	list track_ip '2620:fe::fe'
+	option reliability '1'
+	option timeout '2'
+	option interval '5'
+	option failure_interval '5'
+	option recovery_interval '5'
+	option down '3'
+	option up '3'
+	list flush_conntrack 'connected'
+	list flush_conntrack 'disconnected'
+	list flush_conntrack 'ifup'
+	list flush_conntrack 'ifdown'
+
 config member 'wan_member'
 	option interface 'wan'
 	option metric '1'
@@ -64,6 +82,9 @@ config member 'wwan0_member'
 	option interface 'wwan0'
 	option metric '3'
 
+config member 'wan6_member'
+	option interface 'wan6'
+
 # With every connection offline keep trying the normal routes.
 config policy 'failover'
 	option last_resort 'default'
@@ -71,7 +92,16 @@ config policy 'failover'
 	list use_member 'wwan_member'
 	list use_member 'wwan0_member'
 
+config policy 'failover6'
+	option last_resort 'unreachable'
+	list use_member 'wan6_member'
+
 config rule 'all'
 	option family 'ipv4'
 	option dest_ip '0.0.0.0/0'
 	option use_policy 'failover'
+
+config rule 'all6'
+	option family 'ipv6'
+	option dest_ip '::/0'
+	option use_policy 'failover6'

@@ -1,7 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-job='* * * * * /usr/sbin/mr500-lte sample'
-grep -Fqx "$job" /etc/crontabs/root 2>/dev/null || echo "$job" >> /etc/crontabs/root
+for job in '* * * * * /usr/sbin/mr500-lte sample' '* * * * * /usr/sbin/mr500-plan'; do
+	grep -Fqx "$job" /etc/crontabs/root 2>/dev/null || echo "$job" >> /etc/crontabs/root
+done
 # One line per minute would push everything else out of the system log.
 [ "$(uci -q get system.@system[0].cronloglevel)" = 7 ] && uci set system.@system[0].cronloglevel='9'
 
@@ -9,6 +10,11 @@ grep -Fqx "$job" /etc/crontabs/root 2>/dev/null || echo "$job" >> /etc/crontabs/
 [ "$(uci -q get network.wwan0.proto)" = ncm ] &&
 	[ -z "$(uci -q get network.wwan0.metric)" ] &&
 	uci set network.wwan0.metric='20'
+
+# A VPN for all traffic also has metric 0. With the same one netifd replaces the route of the cable, and mwan3 needs different ones.
+for net in wan wan6; do
+	[ -n "$(uci -q get network.$net.proto)" ] && [ -z "$(uci -q get network.$net.metric)" ] && uci set network.$net.metric='5'
+done
 
 # Settings kept from an image without mwan3. Its predecessor was switched by mr500_watch, and a bridge has no failover.
 for net in $(uci -q show network | sed -n 's/^network\.\([^.]*\)\.mr500_watch=.*/\1/p'); do

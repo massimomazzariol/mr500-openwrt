@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 'use strict';
+'require form';
 'require fs';
 'require poll';
+'require uci';
 'require view';
 
 // The two colors stay apart for color-blind readers on the light and on the dark theme.
@@ -105,6 +107,35 @@ function plot(rows, name) {
 	]);
 }
 
+// Written every minute by mr500-plan: bytes used, bytes of the plan, day of the last renewal, used up, SIM off.
+function meter(text) {
+	const [used, limit, since, over, off] = (text ?? '').trim().split(' ');
+	if (!off)
+		return [];
+	const gb = (n) => '%.1f GB'.format(n / 1e9), share = Math.round(100 * used / limit);
+	return [
+		E('h3', {}, _('Data plan')),
+		E('div', { 'class': 'cbi-progressbar', 'title': `${gb(used)} / ${gb(limit)} (${share}%)` }, E('div', { 'style': `width:${Math.min(share, 100)}%` })),
+		E('p', {}, _('Since %s. An estimate, only the count of the operator is valid.').format(since)),
+		...(off === '1' ? [E('p', { 'class': 'alert-message warning' }, _('The data plan is used up, so the SIM is off until the renewal. To use it now, choose a larger plan or "Only show it" below.'))] :
+			over === '1' ? [E('p', { 'class': 'alert-message warning' }, _('The data plan is used up. The SIM stays on.'))] : [])
+	];
+}
+
+function settings() {
+	const map = new form.Map('mr500', null, _('An estimate, not a bill: the router and the operator count in different ways, and use of the SIM in another device is missing here. Only the count of the operator is valid, so enter a little less than the real plan.'));
+	const s = map.section(form.NamedSection, 'plan', 'plan', _('Plan of the SIM'));
+	let o = s.option(form.Value, 'gigabytes', _('Data per month (GB)'), _('Empty means no limit. 1 GB is 1000 MB, as operators count.'));
+	o.validate = (_id, value) => !value || (/^\d{1,5}([.]\d{1,3})?$/.test(value) && +value > 0) || _('Use a number such as 100 or 7.5.');
+	o = s.option(form.Value, 'day', _('Renewal day'), _('Day of the month, 1 to 28.'));
+	o.validate = (_id, value) => /^([1-9]|1\d|2[0-8])$/.test(value) || _('Use a whole number from 1 to 28.');
+	o.default = '1';
+	o = s.option(form.ListValue, 'action', _('When it is used up'), _('Checked every minute. After a restart of the router the SIM may be on for some minutes.'));
+	o.value('warn', _('Only show it'));
+	o.value('off', _('Turn the SIM off until the renewal'));
+	return map.render();
+}
+
 function draw(iface) {
 	if (!iface)
 		return E('p', { 'class': 'alert-message warning' }, _('vnStat has no data yet. The first totals appear within 15 minutes.'));
@@ -133,20 +164,20 @@ function read() {
 	});
 }
 
+const load = () => Promise.all([read(), L.resolveDefault(fs.read('/var/run/mr500-plan'), '')]);
+const page = ([iface, plan]) => [...meter(plan), draw(iface)];
+
 return view.extend({
-	load: read,
-	render: function(iface) {
-		const body = E('div', {}, draw(iface));
-		let shown = JSON.stringify(iface);
-		poll.add(() => read().then((next) => {
+	load: () => Promise.all([load(), uci.load('mr500')]),
+	render: async function([data]) {
+		const body = E('div', {}, page(data));
+		let shown = JSON.stringify(data);
+		poll.add(() => load().then((next) => {
 			if (JSON.stringify(next) === shown)
 				return;
 			shown = JSON.stringify(next);
-			body.replaceChildren(draw(next));
+			body.replaceChildren(...page(next));
 		}), 60);
-		return E('div', { 'class': 'mr500-usage' }, [E('style', {}, css), E('h2', {}, _('SIM data usage')), body]);
-	},
-	handleSave: null,
-	handleSaveApply: null,
-	handleReset: null
+		return E('div', { 'class': 'mr500-usage' }, [E('style', {}, css), E('h2', {}, _('SIM data usage')), body, await settings()]);
+	}
 });

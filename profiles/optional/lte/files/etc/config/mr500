@@ -1,0 +1,5 @@
+# Data plan of the SIM, set in LuCI under Status > Data usage. Without "gigabytes" there is no limit.
+# gigabytes: size of the plan, 1 GB = 1000 MB. day: day of the month of the renewal, 1-28. action: warn or off.
+config plan 'plan'
+	option day '1'
+	option action 'warn'

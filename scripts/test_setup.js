@@ -27,7 +27,7 @@ const clean = () => ({
 		['default_radio0', 'wifi-iface', { device: 'radio0', mode: 'ap', network: 'lan', ssid: 'OpenWrt', encryption: 'none', disabled: '1' }]]),
 	firewall: config([['z0', 'zone', { name: 'lan', network: ['lan'] }], ['z1', 'zone', { name: 'wan', network: ['wan', 'wwan0'] }]]),
 	dhcp: config([['lan', 'dhcp', { interface: 'lan' }]]),
-	mwan3: config(['wan', 'wwan', 'wwan0'].map((name) => [name, 'interface', {}])),
+	mwan3: config(['wan', 'wwan', 'wwan0', 'wan6'].map((name) => [name, 'interface', {}])),
 	umdns: config([['u0', 'umdns', { network: ['lan'] }]])
 });
 
@@ -35,7 +35,10 @@ const state = clean(), page = load(state), { network, wireless, firewall, dhcp, 
 const base = { name: 'Own', password: 'example-password', country: 'IT', address: '192.168.50.1', wps: '1', apn: 'example' };
 const run = (want) => { page.configure(page.survey(), { ...base, ...want }); return page.survey(); };
 const zone = (name) => (name === 'lan' ? firewall.z0 : firewall.z1).network;
-const failover = () => ['wan', 'wwan', 'wwan0'].map((name) => mwan3[name].enabled).join('');
+const failover = () => {
+	assert.strictEqual(mwan3.wan6.enabled, mwan3.wan.enabled);
+	return ['wan', 'wwan', 'wwan0'].map((name) => mwan3[name].enabled).join('');
+};
 const routed = () => {
 	assert(zone('wan').includes('wwan') && !zone('lan').includes('wwan') && !zone('lan').includes('repeater'));
 	assert(dhcp.lan.ignore === undefined && !umdns.u0.network.includes('wwan'));

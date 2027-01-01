@@ -13,7 +13,7 @@
   },
   "mwan3_wifi_guard": {
     "url": "https://github.com/massimomazzariol/mwan3-wifi-guard.git",
-    "revision": "466fd61fc3983d1aa9ad55ea2f83d62089c554ae"
+    "revision": "92768428a188c9c4d0255ff91f05f1ef698419a2"
   },
   "relayd_version": "708a76faa7a1f2f62af83303efea0eb760d99c62",
   "firmware_utils_version": "97cc2ff9c306630cbb45772c7faa4c01ea4bee18",

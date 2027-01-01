@@ -35,7 +35,7 @@ I own one Archer MR500 V1 EU and everything here was developed and tested on it.
 | [Wi-Fi and modem fixes](#what-was-changed-and-where-it-comes-from) | Yes | Yes |
 | Extra packages from the official OpenWrt 25.12.7 server, kernel modules included | Yes | Yes |
 | Signal bars and 4G+ LED, LTE status page with signal charts, band selection | No | Yes |
-| SIM data usage by hour, day and month | No | Yes |
+| SIM data usage by hour, day and month, with a limit for the data plan (approximate, not in v25.12.7) | No | Yes |
 | [Quick setup page](#quick-setup): Wi-Fi, SIM or both in a few minutes | No | Yes |
 | [SMS and USSD page](#sms-and-ussd) | No | Yes |
 | WireGuard VPN, traffic priority (SQM) and Wi-Fi hours, off until you set them up | No | Yes |
@@ -51,7 +51,7 @@ See the [ENHANCED guide](docs/ENHANCED.md) for setup and limits
 
 ### The LuCI pages added by ENHANCED
 
-*Status > Data usage* shows how much traffic the SIM used
+*Status > Data usage* shows how much traffic the SIM used. Enter your data plan there to see how much is left, or to turn the SIM off when it is used up. It is an estimate, only the count of the operator is valid. The data plan comes with the next release
 
 ![SIM data usage page with totals for today, yesterday, this month and last month, and bar charts by hour, day and month](docs/images/data-usage.png)
 
@@ -76,7 +76,8 @@ State on 28 December 2026, ENHANCED on 25.12.7. The [evidence register](docs/HAR
 | LTE reconnection after the operator closes the connection | Works. Two tests and two real cases, back within about 20 seconds |
 | Kernel modules and packages from the official OpenWrt server | Accepted by the package manager in a trial run |
 | SMS page | Reading works. Sending not tested yet |
-| WPS, WireGuard, SQM, Wi-Fi hours | Included, not tested in use yet |
+| WPS, WireGuard, SQM, Wi-Fi hours | Included, not tested in use on the router yet |
+| New, not in v25.12.7: mwan3 for the change of connection, VPN and IPv6 with it, data plan of the SIM | [Tested in a virtual machine](docs/HARDWARE-CHECKLIST.md), not on the router yet |
 | LEDs in ENHANCED | Work |
 | The four [Quick setup](#quick-setup) choices | Each worked after its restart, one run of two to four minutes |
 | SIM as the backup of a Wi-Fi, for the router and its devices | Works in two test runs, back within about 15 seconds. See [Quick setup](#quick-setup) |
@@ -117,7 +118,7 @@ Everything not listed here is official OpenWrt 25.12.7. "Taken from" means that 
 | WireGuard, SQM and Wi-Fi schedule | They replace the VPN, QoS and wireless schedule of the TP-Link firmware | From OpenWrt, unchanged |
 | [Quick setup page](#quick-setup) in *Network > Quick setup* | The same steps in LuCI need several pages and some knowledge of networks | Made here, on LuCI forms |
 | LTE status page with ratings and 24-hour charts, signal bars, band selection | LuCI shows none of this | Made here, using sms-tool. thezedt's modem notes informed the values |
-| SIM data usage by hour, day and month, in *Status > Data usage* | See how much of the plan is used | Page made here, totals counted by vnStat from OpenWrt |
+| SIM data usage by hour, day and month, in *Status > Data usage* | See how much of the plan is used and, if wanted, turn the SIM off at the limit. Approximate | Page made here, totals counted by vnStat from OpenWrt |
 | [Encrypted DNS](docs/ENHANCED.md#encrypted-dns), off by default, in *Services > HTTPS DNS Proxy* | The operator cannot read the DNS requests | https-dns-proxy from OpenWrt, unchanged. Quad9 as the only provider is a choice made here |
 | Safe sharing of the modem port | Status reads and the connection could disturb each other | Made here |
 | LTE reconnection | LTE can stop passing traffic while still connected | Watchcat from OpenWrt. It now follows the modem when it reconnects, made here |

@@ -3,6 +3,8 @@
 		"description": "Choose how the MR500 reaches the Internet",
 		"read": {
 			"file": {
+				"/var/run/mr500-plan": ["read"],
+				"/tmp/run/mr500-plan": ["read"],
 				"/var/run/mr500-scan": ["read"],
 				"/tmp/run/mr500-scan": ["read"]
 			},

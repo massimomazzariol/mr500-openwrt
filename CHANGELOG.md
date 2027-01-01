@@ -6,6 +6,10 @@ Patch 006, for both versions: when a joined Wi-Fi drops the router for about a s
 
 ENHANCED now uses mwan3 from OpenWrt, not modified, to change between cable, joined Wi-Fi and SIM, with the page *Network > MultiWAN Manager*. New: a cable without Internet behind it no longer blocks the change. [mwan3-wifi-guard](https://github.com/massimomazzariol/mwan3-wifi-guard) keeps the own Wi-Fi on while the joined one is gone. Together they replace the service `mr500-uplink`. Quick setup switches them, and settings kept from an older image are converted at the first boot. Tested in a virtual machine, not on the router yet.
 
+With mwan3, a WireGuard VPN for all traffic now really carries all traffic and changes connection with the devices. mwan3 alone sends everything past it. IPv6 is refused at once when the cable has no Internet, so devices do not wait. The cable gets route metric 5, because a VPN has 0. Tested in a virtual machine.
+
+New in *Status > Data usage*: the data plan of the SIM with its renewal day. The page shows how much is used and can turn the SIM off until the renewal. The count is an estimate.
+
 Building ENHANCED in the tree of UPSTREAM could put every CA certificate in the image twice. `enhance.py` now removes that package folder first. The v25.12.7 images are not affected.
 
 The documentation was read again from start to end. The installation guide now has every step. Outdated statements about sensors, modem and failover are corrected.

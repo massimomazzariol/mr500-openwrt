@@ -1,13 +1,23 @@
 {
 	"mr500-usage": {
-		"description": "Read the vnStat traffic totals",
+		"description": "Read the vnStat traffic totals and set the data plan of the SIM",
 		"read": {
 			"file": {
 				"/usr/bin/vnstat --json h 24": ["exec"],
 				"/usr/bin/vnstat --json d 31": ["exec"],
-				"/usr/bin/vnstat --json m 12": ["exec"]
+				"/usr/bin/vnstat --json m 12": ["exec"],
+				"/var/run/mr500-plan": ["read"],
+				"/tmp/run/mr500-plan": ["read"]
 			},
-			"ubus": { "file": ["exec"] }
+			"ubus": {
+				"file": ["exec", "read"],
+				"uci": ["changes", "get"]
+			},
+			"uci": ["mr500"]
+		},
+		"write": {
+			"ubus": { "uci": ["add", "apply", "confirm", "delete", "revert", "set"] },
+			"uci": ["mr500"]
 		}
 	}
 }

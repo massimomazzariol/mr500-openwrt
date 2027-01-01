@@ -135,7 +135,7 @@ function configure(now, want) {
 		uci.set('network', 'wwan0', 'metric', '20');
 	}
 	// mwan3 moves the devices between these. A bridge has no other way out, and the router itself must not use the SIM then.
-	for (const [name, on] of [['wan', true], [now.uplink, client], ['wwan0', want.mode !== 'wifi']])
+	for (const [name, on] of [['wan', true], ...(uci.get('mwan3', 'wan6') ? [['wan6', true]] : []), [now.uplink, client], ['wwan0', want.mode !== 'wifi']])
 		uci.set('mwan3', name, 'enabled', on && !extend ? '1' : '0');
 	member('firewall', now.zones.lan['.name'], now.uplink, extend);
 	member('firewall', now.zones.wan['.name'], now.uplink, !extend);
@@ -210,7 +210,7 @@ const modes = {
 	extend: [_('Extend the home network'), _('All devices stay in the network of the home router, for example for smart home devices. There is no SIM backup for them.')]
 };
 
-function status(now, links, tracked) {
+function status(now, links, tracked, plan) {
 	const names = { wan: _('Ethernet cable'), [now.uplink]: _('Wi-Fi'), wwan0: _('SIM') };
 	// The address of the SIM belongs to a child of its interface, wwan0_4.
 	const online = links.map((link) => ({ ...link, interface: link.interface.replace(/_[46]$/, '') })).filter((link) => names[link.interface] && link.up &&
@@ -225,7 +225,7 @@ function status(now, links, tracked) {
 	return E('table', { 'class': 'table' }, [
 		row(_('Current setup'), modes[now.mode][0]),
 		row(_('Wi-Fi'), state(now.uplink, now.mode !== 'sim', now.sta?.ssid)),
-		row(_('SIM'), state('wwan0', enabled(now.sim))),
+		row(_('SIM'), / 1\s*$/.test(plan) ? _('Off, the data plan is used up. See Status > Data usage') : state('wwan0', enabled(now.sim))),
 		row(_('Internet through'), first ? names[first.interface] : _('Nothing, no connection works'))
 	]);
 }
@@ -267,10 +267,10 @@ function apply(now, want, hosts) {
 
 return view.extend({
 	load: function() {
-		return Promise.all([uci.changes(), dump(), L.resolveDefault(failover('interfaces'), {}), ...configs.map((config) => uci.load(config))]);
+		return Promise.all([uci.changes(), dump(), L.resolveDefault(failover('interfaces'), {}), L.resolveDefault(fs.read('/var/run/mr500-plan'), ''), ...configs.map((config) => uci.load(config))]);
 	},
 
-	render: function([changes, links, tracked]) {
+	render: function([changes, links, tracked, plan]) {
 		const now = survey();
 		const title = E('h2', {}, [_('Quick setup')]);
 		if (Object.values(changes).some((list) => list.length))
@@ -409,7 +409,7 @@ return view.extend({
 
 		// Footstrap gives every choice the height of one line, so long ones overlap on a phone.
 		const style = E('style', {}, ['.cbi-radio { height: auto !important }']);
-		return map.render().then((nodes) => E('div', {}, [style, title, status(now, links, tracked), nodes]));
+		return map.render().then((nodes) => E('div', {}, [style, title, status(now, links, tracked, plan), nodes]));
 	},
 
 	addFooter: function() {

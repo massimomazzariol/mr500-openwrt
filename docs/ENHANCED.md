@@ -22,10 +22,16 @@ In all four, one access point per radio gets the chosen name and password. WPA2/
 
 Two packages switch between the connections:
 
-- [mwan3](https://openwrt.org/docs/guide-user/network/wan/multiwan/mwan3) of OpenWrt, not modified. It pings 1.1.1.1 and 9.9.9.9 through each connection and uses the first one that works: cable, joined Wi-Fi, SIM. After a change it clears the connection table, so that devices reconnect at once. The cable and the Wi-Fi are checked every five seconds, the SIM once a minute to save data. The settings are in */etc/config/mwan3*, in LuCI in *Network > MultiWAN Manager*. It watches IPv4 only.
+- [mwan3](https://openwrt.org/docs/guide-user/network/wan/multiwan/mwan3) of OpenWrt, not modified. It pings 1.1.1.1 and 9.9.9.9 through each connection and uses the first one that works: cable, joined Wi-Fi, SIM. After a change it clears the connection table, so that devices reconnect at once. The cable and the Wi-Fi are checked every five seconds, the SIM once a minute to save data. The settings are in */etc/config/mwan3*, in LuCI in *Network > MultiWAN Manager*. All connections are watched with IPv4, the cable with IPv6 too.
 - [mwan3-wifi-guard](https://github.com/massimomazzariol/mwan3-wifi-guard), made for this project. OpenWrt stops the access points of a radio while the Wi-Fi client on that radio searches for its network. This is by design: both must share one channel. When the joined Wi-Fi is gone, this service pauses the client, so the access point stays on and the devices can use the SIM. It looks for the network every 30 seconds and joins when it hears it.
 
-Both write their messages to the system log. Quick setup changes only the three `enabled` options of mwan3. In the bridge all three are off.
+Both write their messages to the system log. Quick setup changes only the `enabled` options of mwan3. In the bridge all of them are off. What was tested is in the [test register](HARDWARE-CHECKLIST.md), until now only in a virtual machine.
+
+Good to know:
+
+- IPv6 works through the cable only. When the cable has no Internet, IPv6 is refused at once and the devices continue with IPv4. IPv6 from another connection, for example a tunnel, needs its own interface in mwan3
+- A VPN for all traffic keeps all traffic while it is up, and WireGuard changes connection together with the devices. mwan3 alone sends everything past such a VPN. When the VPN is switched off, the traffic leaves without it, as in OpenWrt without mwan3: this is not a kill switch
+- Slow is not gone: a connection that works badly stays in use. The quality check of mwan3 is off, because a full line looks like a broken one. SQM is the better tool there
 
 In the bridge, clients receive addresses and DNS from the upstream router and use it as their gateway, so there is no LTE backup for them and the local DNS cache is not used. relayd relays IPv4 only. `ipaddr_network` is a local addition to the relayd init script: it passes the current address of `wwan` to relayd, so LAN clients can reach the router at that address or at `mr500v1.local`. If the upstream Wi-Fi is gone, use a static address in the LAN subnet and a cable.
 
@@ -71,7 +77,11 @@ All three come from OpenWrt and do nothing until configured.
 
 ## SIM data usage
 
-vnStat counts the traffic of `usb0`, the modem interface. LuCI shows it in *Status > Data usage*. The database is in `/etc/vnstat` on flash, is saved every 15 minutes and is kept by an upgrade that keeps settings. A power cut loses at most the last 15 minutes. Days and months follow the time zone in *System > System*. If the plan does not renew on the first of the month, set `MonthRotate` in `/etc/vnstat.conf`. The operator may count differently, so treat the totals as an estimate.
+vnStat counts the traffic of `usb0`, the modem interface. LuCI shows it in *Status > Data usage*. The database is in `/etc/vnstat` on flash, is saved every 15 minutes and is kept by an upgrade that keeps settings. A power cut loses at most the last 15 minutes. Days and months follow the time zone in *System > System*. The operator may count differently, so treat the totals as an estimate.
+
+The same page can hold the data plan: gigabytes per month, renewal day (1 to 28) and what happens when it is used up. *Only show it* is the default. *Turn the SIM off until the renewal* stops the SIM, and Watchcat with it, and starts both again on the renewal day. **It is not exact.** The router and the operator count in different ways, and use of the SIM in another device is missing, so enter a little less than the real plan.
+
+`mr500-plan` checks it every minute, without modem access. It adds the days of vnStat since the renewal and what `usb0` counted after the last save, with 1 GB as 1000 MB. After a start the SIM can be on for five minutes even with a used up plan, so that the clock is set before the decision. The setting is in `/etc/config/mr500`, the result in `/var/run/mr500-plan`.
 
 Three signal LEDs indicate RSRP below -110 dBm, from -110 to below -95, or at least -95 with one, two or three bars respectively. Missing measurements clear the bars. The 4G lamp is steady for a primary carrier without an active secondary report. A state-2 secondary carrier produces a short dark pulse every second for 4G+. Unknown and offline states clear the lamp. Explicit LED assignments in UCI take precedence. These thresholds and flash patterns are local choices.
 

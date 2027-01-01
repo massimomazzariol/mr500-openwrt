@@ -132,6 +132,38 @@ for iface, action, carrier, uptime, expected in [
         subprocess.run(['sh', '-c', hook.replace('/sys/class/', d + '/sys/class/'), d + '/hook'],
                        env={'PATH': d + ':/usr/bin:/bin', 'INTERFACE': iface, 'ACTION': action})
         assert Path(d, 'calls').read_text().strip() == expected, (iface, action, carrier, uptime)
+# Data plan: count since the renewal, add what vnStat has not saved yet, switch the SIM off and on again only if asked.
+plan = (files / 'usr/sbin/mr500-plan').read_text()
+with tempfile.TemporaryDirectory() as d:
+    root = Path(d)
+    source = plan.replace('/var/run/', d + '/').replace('/sys/class/net/usb0/statistics', d).replace('/proc/uptime', d + '/uptime').replace('/etc/init.d/watchcat', 'watchcat')
+    for stub, body in [('uci', f'cat "{d}/$3" 2>/dev/null'), ('date', f'cat {d}/today'), ('ubus', 'true'), ('jsonfilter', 'echo false'), ('logger', ':'),
+                       ('vnstat', f'echo "$4" > {d}/since; cat {d}/json')] + [(name, f'echo {name} $1 >> {d}/calls') for name in ('watchcat', 'ifup', 'ifdown')]:
+        (root/stub).write_text('#!/bin/sh\n' + body + '\n')
+        (root/stub).chmod(0o755)
+    def check(today='2027 01 09', counter=0, saved=1, **options):
+        for key, value in {'today': today, 'rx_bytes': counter, 'tx_bytes': 0, 'uptime': '900.5 1', 'calls': ''}.items() | {(f'mr500.plan.{k}', v) for k, v in options.items()}:
+            (root/key).write_text(f'{value}\n' if value != '' else '')
+        days = ','.join(f'{{"id":{i},"date":{{"year":2027,"month":1,"day":{i}}},"timestamp":{i},"rx":4000000000,"tx":500000000}}' for i in (1, 2))
+        (root/'json').write_text('{"interfaces":[{"name":"usb0","created":{"timestamp":5},"updated":{"date":{"day":2},"time":{"hour":18},"timestamp":%d},'
+                                 '"traffic":{"total":{"rx":99,"tx":99},"day":[%s]}}]}' % (saved, days))
+        subprocess.run(['sh', '-c', source], env={'PATH': d + ':/usr/bin:/bin'}, check=True)
+        state = root/'mr500-plan'
+        return state.read_text().strip() if state.exists() else None, (root/'calls').read_text().split('\n')[:-1]
+    assert check() == (None, [])
+    assert check(gigabytes='9.5', day='1', action='off') == ('9000000000 9500000000 2027-01-01 0 0', [])
+    assert check(counter=400000000)[0].split()[0] == '9400000000'
+    assert check(counter=500000000) == ('9500000000 9500000000 2027-01-01 1 1', ['watchcat stop', 'ifdown wwan0'])
+    # Still off when the next save misses some traffic, and when the modem is gone. On again on the next renewal day.
+    assert check(counter=500000000)[1] == [] and check(counter=500000000, saved=2) == ('9000000000 9500000000 2027-01-01 1 1', [])
+    (root/'rx_bytes').unlink()
+    assert subprocess.run(['sh', '-c', source], env={'PATH': d + ':/usr/bin:/bin'}).returncode == 0 and (root/'calls').read_text() == ''
+    assert check(today='2027 02 01', saved=3) == ('9000000000 9500000000 2027-02-01 0 0', ['watchcat start', 'ifup wwan0'])
+    assert check(gigabytes='9', action='warn', saved=2) == ('9000000000 9000000000 2027-01-01 1 0', [])
+    assert check(action='off')[1] == ['watchcat stop', 'ifdown wwan0'] and check(gigabytes='')[1] == ['watchcat start', 'ifup wwan0']
+    for today, day, since in [('2027 01 09', '10', '2026-12-10'), ('2027 03 08', '8', '2027-03-08'), ('2027 03 01', '28', '2027-02-28'), ('2027 03 09', '31', '2027-03-01')]:
+        check(today=today, gigabytes='9', day=day)
+        assert (root/'since').read_text().strip() == since, (today, day)
 defaults = (files / 'etc/uci-defaults/95-mr500-status').read_text()
 show = """show) cd "${0%/*}"; for f in network.*; do [ ! -f $f ] || echo "$f='$(cat $f)'"; done ;;"""
 metric, dns = "set network.wwan0.metric=20", "set dhcp.@dnsmasq[0].extraconftext=use-stale-cache"
@@ -139,6 +171,8 @@ name = "set system.@system[0].hostname=mr500v1"
 clean = {'network.wwan0.proto': 'ncm', 'dhcp.@dnsmasq[0]': 'dnsmasq', 'system.@system[0].hostname': 'OpenWrt'}
 for config, expected in [
     (clean, [metric, dns, name]),
+    ({'network.wan.proto': 'dhcp', 'network.wan6.proto': 'dhcpv6'}, ['set network.wan.metric=5', 'set network.wan6.metric=5']),
+    ({'network.wan.proto': 'dhcp', 'network.wan.metric': '1'}, []),
     ({'system.@system[0].cronloglevel': '7'}, ['set system.@system[0].cronloglevel=9']), ({'system.@system[0].cronloglevel': '5'}, []),
     (clean | {'network.wwan0.metric': '5', 'dhcp.@dnsmasq[0].extraconftext': 'custom',
               'system.@system[0].hostname': 'custom'}, []),
@@ -269,4 +303,4 @@ for carriers, ipv4, ipv6, custom, expected in [
         source = 'more="5000010000 5000060000 5009000000 5009000000"\n' + source.replace('exit 0', steps)
         seen = subprocess.run(['sh', '-c', source], env={'PATH': d + ':/usr/bin:/bin'}, check=True, capture_output=True, text=True)
         assert seen.stdout.splitlines() == ['none', 'none', 'timer 920', 'timer 250', 'none 250'], seen.stdout
-print('PASS: LTE parser, lock contention, messages, band selection and reset, Watchcat rebind, reconnection, offline state, signal history, first-boot defaults, LEDs')
+print('PASS: LTE parser, lock contention, messages, band selection and reset, Watchcat rebind, reconnection, offline state, signal history, first-boot defaults, LEDs, data plan')
